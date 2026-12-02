@@ -141,6 +141,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .qbtn:hover{border-color:var(--brick);color:var(--brick)}
 .fl{position:fixed;z-index:15;top:96px;right:24px;width:460px;height:560px;min-width:320px;min-height:220px;resize:both;overflow:hidden;max-width:calc(100vw - 16px);max-height:calc(100vh - 8px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.18)}
 .fl[hidden]{display:none}
+.fab{position:fixed;z-index:15;right:28px;bottom:28px;width:58px;height:58px;padding:0;border:0;border-radius:50%!important;background:var(--ink);color:var(--panel);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.fab:hover{transform:scale(1.05)}.fab[hidden]{display:none}
+@media print{.fab,.fl{display:none!important}}
 .flh{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;background:var(--ink);color:var(--panel);cursor:move;user-select:none;touch-action:none}
 .flh b{font-size:14px}.flh button{height:26px;padding:0 10px;background:transparent;color:var(--panel);border:1px solid rgba(255,255,255,.5);font-size:13px}
 .flb{flex:1;min-height:0;padding:12px 14px;overflow:auto;display:flex;flex-direction:column;gap:10px}
@@ -240,9 +243,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
   </section>
 </main>
+<button class="fab" id="sgrFab" hidden aria-label="성인지교육 판독기 열기" title="성인지교육 판독기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h5M8 15h3"/><path d="M14.5 15.5l1.5 1.5 3-3.5"/></svg></button>
 <div class="fm" id="fm" hidden></div>
 <div class="fl" id="sgr" hidden role="dialog" aria-labelledby="sgrT">
-  <div class="flh" id="sgrH"><b id="sgrT">성인지교육 판독기</b><button id="sgrX" aria-label="닫기">✕</button></div>
+  <div class="flh" id="sgrH"><b id="sgrT">성인지교육 판독기</b><button id="sgrX" aria-label="최소화" title="최소화">—</button></div>
   <div class="flb">
     <div class="paste" id="sgrPaste" tabindex="0" aria-label="캡처 붙여 넣기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="1"/><path d="M9 4h6v3H9z"/></svg></div>
     <div class="msg" id="sgrMsg" style="margin:0"></div>
@@ -1236,9 +1240,10 @@ async function sgrRead(blob){
   }catch(e){msg.className='msg err';msg.textContent=inFrame?'이 미리보기 화면에서는 판독기가 막혀 있어요. 내려받은 파일이나 배포한 사이트에서 써 주세요.':'판독하지 못했어요. 캡처 이미지를 다시 붙여 넣어 보세요.'}
 }
 function sgrName(){const id=$('#sgrId').value.trim(),s=cur.master.find(x=>x.id===id);$('#sgrName').textContent=s?`${s.name} · ${s.dept}`:(id?'명단에 없는 학번':'');return s}
-function sgrOpen(id){const P=$('#sgr');P.hidden=false;if(!P.style.left){const r=P.getBoundingClientRect();P.style.left=r.left+'px';P.style.top=r.top+'px';P.style.right='auto'}if(id){$('#sgrId').value=id;sgrName()}setTimeout(()=>$('#sgrPaste').focus(),0)}
+function sgrOpen(id){const P=$('#sgr');P.hidden=false;$('#sgrFab').hidden=true;if(!P.style.left){const r=P.getBoundingClientRect();P.style.left=r.left+'px';P.style.top=r.top+'px';P.style.right='auto'}if(id){$('#sgrId').value=id;sgrName()}setTimeout(()=>$('#sgrPaste').focus(),0)}
 const PASTE0=$('#sgrPaste').innerHTML;
-$('#sgrX').onclick=()=>{$('#sgr').hidden=true};
+const sgrMin=()=>{$('#sgr').hidden=true;$('#sgrFab').hidden=false};
+$('#sgrX').onclick=sgrMin;$('#sgrFab').onclick=()=>sgrOpen();
 $('#sgrPaste').onclick=()=>$('#sgrPaste').focus();
 document.addEventListener('paste',e=>{
   if($('#sgr').hidden)return;
@@ -1361,7 +1366,7 @@ async function useToken(tok,exp){
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
-  $('#gate').hidden=true;$('#sample').hidden=G.on;$('#logout').hidden=!G.on;
+  $('#gate').hidden=true;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on;
   if(G.on){try{const ui=await getJSON([ROOT],'화면상태.json');
       if(ui){if(/^\d{4}$/.test(ui.yr))$('#yr').value=ui.yr;$('#sem').value=ui.sem||'1학기';
         Object.assign(UIK,ui.per||{});if(!ui.per&&ui.mode)UIK[key()]={mode:ui.mode,cond:ui.cond,curId:ui.curId,dept:ui.dept};

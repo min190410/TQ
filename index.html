@@ -594,7 +594,7 @@ const aptCnt=v=>{const s=String(v??'').trim();if(!s||s==='-')return{n:0,ok:true}
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n};
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 /* ===== 설정: 구글 클라우드에서 만든 OAuth 클라이언트 ID와 허용할 구글 계정을 넣으세요 ===== */
-const CONFIG={CLIENT_ID:'',ALLOWED_EMAIL:'',FOLDER_NAME:'교원자격증 심사'};
+const CONFIG={CLIENT_ID:'362627178025-bljkdcn45151q7q21aetpf33polvh012.apps.googleusercontent.com',ALLOWED_EMAIL_HASH:'23d953218411649524f2eb4ef498586487297d96c265bc2e7a68d4461ee9802d',FOLDER_NAME:'교원자격증 심사'};
 /* ======================================================================================== */
 const ROOT=(CONFIG.FOLDER_NAME||'교원자격증 심사').trim(),API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
 const G={on:false,token:null,exp:0,email:'',tc:null,fc:{},dirty:new Set()};
@@ -1341,13 +1341,18 @@ const SCOPE='https://www.googleapis.com/auth/drive.file openid email';
 let tokWait=null;
 function gateMsg(m,demo){$('#gMsg').textContent=m;$('#gDemo').hidden=!demo;$('#gPrev').hidden=!demo}
 function loadGIS(){return new Promise((res,rej)=>{if(window.google?.accounts?.oauth2)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej();document.head.appendChild(s);setTimeout(()=>rej(),8000)})}
-async function initGIS(){await loadGIS();G.tc=google.accounts.oauth2.initTokenClient({client_id:CONFIG.CLIENT_ID,scope:SCOPE,hint:CONFIG.ALLOWED_EMAIL,
+/* 허용 계정 확인: 메일 주소 대신 지문 값(SHA-256)만 코드에 둠 */
+async function sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function emailOk(e){const v=String(e||'').trim().toLowerCase();if(!v)return false;
+  if(CONFIG.ALLOWED_EMAIL_HASH)return (await sha256(v))===String(CONFIG.ALLOWED_EMAIL_HASH).toLowerCase();
+  return !!CONFIG.ALLOWED_EMAIL&&v===String(CONFIG.ALLOWED_EMAIL).toLowerCase()}
+async function initGIS(){await loadGIS();G.tc=google.accounts.oauth2.initTokenClient({client_id:CONFIG.CLIENT_ID,scope:SCOPE,
   callback:r=>{if(tokWait){const w=tokWait;tokWait=null;r.error?w.rej(r):w.res(r)}},error_callback:e=>{if(tokWait){const w=tokWait;tokWait=null;w.rej(e)}}})}
 function askToken(){return new Promise((res,rej)=>{tokWait={res,rej};G.tc.requestAccessToken({prompt:''})})}
 async function useToken(tok,exp){
   const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tok}});
   if(!r.ok)throw new Error('userinfo');const u=await r.json();
-  if(String(u.email||'').toLowerCase()!==CONFIG.ALLOWED_EMAIL.toLowerCase()){try{google.accounts.oauth2.revoke(tok)}catch(e){}throw new Error('email:'+u.email)}
+  if(!(await emailOk(u.email))){try{google.accounts.oauth2.revoke(tok)}catch(e){}throw new Error('email:'+u.email)}
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
@@ -1387,7 +1392,7 @@ $('#relog').onclick=async()=>{clearInterval(extTick);$('#ext').hidden=true;try{c
   for(const d of [...G.dirty]){const [kind,k]=d.split('@');await flush(kind,k)}if(!G.dirty.size)say('다시 연결됐어요')}catch(e){say('다시 로그인하지 못했어요')}};
 $('#logout').onclick=()=>{try{google.accounts.oauth2.revoke(G.token)}catch(e){}try{sessionStorage.removeItem('gtok')}catch(e){}location.reload()};
 (async()=>{
-  if(!CONFIG.CLIENT_ID||!CONFIG.ALLOWED_EMAIL){gateMsg('아직 구글 연결 설정 전이에요. 설정을 마치면 로그인할 수 있어요.',true);$('#gIn').hidden=true;return}
+  if(!CONFIG.CLIENT_ID||!(CONFIG.ALLOWED_EMAIL_HASH||CONFIG.ALLOWED_EMAIL)){gateMsg('아직 구글 연결 설정 전이에요. 설정을 마치면 로그인할 수 있어요.',true);$('#gIn').hidden=true;return}
   try{await initGIS()}catch(e){gateMsg(inFrame?'이 미리보기 화면에서는 구글 로그인이 막혀 있어요.':'구글 로그인 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.',true);$('#gIn').hidden=true;return}
   try{const s=JSON.parse(sessionStorage.getItem('gtok')||'null');if(s&&Date.now()<s.exp){await useToken(s.tok,s.exp);await enter();return}}catch(e){}
 })();

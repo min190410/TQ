@@ -8,6 +8,8 @@
 ## 설정 순서
 1. 이 저장소를 GitHub Pages로 공개합니다 (Settings → Pages → Branch: main, / (root)).
 2. Google Cloud Console에서 프로젝트를 만들고 Google Drive API를 사용 설정합니다.
-3. OAuth 동의 화면을 설정합니다 (학교 계정: 내부 / 개인 계정: 외부 + 테스트 사용자 추가).
-4. OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 승인된 JavaScript 원본에 `https://아이디.github.io`를 넣습니다.
-5. `index.html`의 `CONFIG`에 클라이언트 ID와 허용 이메일을 넣고 커밋합니다.
+3. Google 인증 플랫폼에서 앱을 등록합니다. 대상은 '외부', 게시 상태는 '테스트'로 두고 테스트 사용자에 전용 계정 하나만 추가합니다 (다른 계정은 구글 로그인 단계에서 차단됨).
+4. OAuth 클라이언트 ID(웹 애플리케이션)를 만들고, 승인된 JavaScript 원본에 `https://min190410.github.io`를 넣습니다 (경로 없이). 리디렉션 URI는 비워 둡니다.
+5. `index.html`의 `CONFIG`에 클라이언트 ID(`CLIENT_ID`)와 허용 이메일(`ALLOWED_EMAIL`)을 넣고 커밋합니다. 클라이언트 보안 비밀은 넣지 않습니다.
+
+사이트 주소: https://min190410.github.io/TQ/

@@ -62,7 +62,11 @@ main{max-width:1240px;margin:0 auto;padding:18px max(3vw,14px) 60px}
 #types{display:flex;width:100%;margin:0 0 8px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-sizing:border-box}
 #types .pill{flex:1 1 0;min-width:0;height:38px;padding:0 9px;white-space:nowrap;border:0;border-left:1px solid var(--line);border-radius:0;font-size:14px}
 #types .pill:first-child{border-left:0}
-#how,#tpl{white-space:nowrap;flex:none}
+#how{display:flex;width:100%;margin:0 0 10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-sizing:border-box}
+#how button{flex:1 1 0;min-width:0;border:0;border-left:1px solid var(--line);border-radius:0;height:38px;padding:0 9px;font-size:14px;color:var(--ink2);white-space:nowrap}
+#how button:first-child{border-left:0}
+#how button.on{background:var(--brick-bg);color:var(--brick);font-weight:700}
+#how #tpl{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .pill{height:32px;padding:0 12px;border-radius:16px;font-size:13.5px;color:var(--ink2)}
 .pill.on{background:var(--brick-bg);color:var(--brick);border-color:var(--brick);font-weight:700}
 .drop{border:1.5px dashed var(--line2);border-radius:8px;padding:22px 14px;text-align:center;color:var(--ink2);font-size:14px;cursor:pointer;background:var(--soft)}
@@ -178,7 +182,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="bar">
     <div></div>
     <h1 class="ttl"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
-    <div class="hr"><div class="tg"><button id="m1" class="on">전체</button><button id="mSw" role="switch" aria-checked="false" aria-label="전체 / 학생 전환"><i></i></button><button id="m2">학생</button></div></div>
+    <div class="hr"><div class="tg"><button id="m1" class="on">심사</button><button id="mSw" role="switch" aria-checked="false" aria-label="심사 / 결과 전환"><i></i></button><button id="m2">결과</button></div></div>
   </div>
   <div class="sub" id="subBar" hidden>
     <b id="path" hidden></b>
@@ -195,11 +199,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="up">
         <div>
           <div id="types" role="group" aria-label="데이터 종류"></div>
-          <div class="row" style="margin-bottom:10px;gap:6px;flex-wrap:nowrap">
-            <select id="how" aria-label="올리는 방식" style="padding:0 6px"><option value="replace">데이터 변경</option><option value="append">데이터 추가</option></select>
-            <button id="tpl" style="padding:0 14px" title="선택한 데이터 종류의 업로드 양식을 내려받아요">양식</button>
-            <button id="sample">예시 데이터 불러오기</button>
-          </div>
+          <div id="how" role="group" aria-label="올리는 방식과 양식"><button data-h="append" aria-pressed="false">기존 데이터에 추가</button><button data-h="replace" class="on" aria-pressed="true">기존 데이터 변경</button><button id="tpl" title="선택한 데이터 종류의 업로드 양식을 내려받아요">양식 다운로드<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></button></div>
+          <div class="row" style="margin-bottom:10px;gap:6px"><button id="sample">예시 데이터 불러오기</button></div>
           <div class="hint" id="dest" style="margin-bottom:6px"></div>
           <div class="drop" id="drop" tabindex="0" role="button" aria-label="엑셀 파일 올리기"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><input id="file" type="file" accept=".xlsx,.xls,.csv" hidden></div>
           <div class="msg" id="upMsg" role="status"></div>
@@ -746,7 +747,7 @@ async function handle(f){
   try{
     const rows=await readFile(f);const res=parse(rows,typ);
     if(res.err){m.className='msg err';m.textContent=res.err;return}
-    apply(typ,res,$('#how').value);
+    apply(typ,res,HOW);
     const ids=new Set(cur.master.map(s=>s.id));
     const orphan=typ==='master'?0:res.rows.filter(r=>!ids.has(r.id)).length;
     const label=TYPES.find(t=>t[0]===typ)[1];
@@ -1289,6 +1290,7 @@ $('#yr').value=String(new Date().getFullYear()+(new Date().getMonth()>=10?1:0));
 $('#yr').addEventListener('change',switchKey);$('#yr').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
 $('#sem').addEventListener('change',switchKey);
 $('#m1').onclick=()=>setMode(1);$('#m2').onclick=()=>setMode(2);$('#mSw').onclick=()=>setMode(mode===1?2:1);
+let HOW='replace';$('#how').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;HOW=b.dataset.h;$('#how').querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
 $('#types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){typ=b.dataset.t;persistUI();render()}};
 $('#conds').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cond=b.dataset.c;persistUI();render();if(cond==='sg')sgrOpen()}};
 const drop=$('#drop'),fi=$('#file');

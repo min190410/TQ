@@ -81,6 +81,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .scroll{overflow-x:auto}
 .tag{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:4px;white-space:nowrap}
 .t-ok{background:var(--ok-bg);color:var(--ok)}.t-no{background:var(--brick-bg);color:var(--brick)}.t-q{background:var(--soft);color:var(--ink2);border:1px solid var(--line2)}
+.tagb{height:auto;padding:0;border:0;background:none;cursor:pointer}.tagb:hover .tag{outline:1px solid currentColor}
+.cdt td,.cdt th{font-size:14px}.cdt .c{text-align:center}
 .idl{color:var(--hl);text-decoration:underline;text-underline-offset:3px;cursor:pointer;background:none;border:0;padding:0;height:auto;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 14px}
 .stat{height:auto;display:block;width:100%;background:var(--panel);border:1px solid var(--line2);padding:16px 8px;text-align:center;cursor:pointer}
@@ -268,6 +270,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="qmT"></h2><button id="qmX" aria-label="닫기">닫기</button></div>
   <div class="scroll"><table><thead><tr><th style="width:18%">항목</th><th style="width:30%">내용</th><th>무엇이 문제인지</th></tr></thead><tbody id="qmB"></tbody></table></div>
   <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="pri" id="qmGo">리포트 보기</button></div>
+</div></div>
+<div class="modal" id="cdm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="cdmT" style="max-width:860px">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="cdmT"></h2><button id="cdmX">닫기</button></div>
+  <div id="cdmB"></div>
 </div></div>
 <div class="modal" id="mm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mmT">
   <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="mmT">미비 학생 확인 메일</h2><button id="mmX">닫기</button></div>
@@ -905,13 +911,14 @@ function prep(st){st.byId=new Map();for(const r of st.course){(st.byId.get(r.id)
 /* ---------- 화면: 전체 현황 ---------- */
 function condCell(r,plain){
   const tg=(p)=>`<span class="tag ${p?'t-ok':'t-no'}">${p?'충족':'미비'}</span>`;
+  const tb=(p,k)=>plain?tg(p):`<button class="tagb" data-cd="${esc(r.s.id)}" data-ck="${k}" title="이수 과목 보기">${tg(p)}</button>`;
   const gm=r.groups.find(g=>g.name==='전공기본이수과목'),ge=r.groups.find(g=>g.name==='교과교육과목');
   switch(cond){
-   case'major':return[r.cr?`기본 ${gm?gm.aOk+'영역 '+gm.cnt+'과목 '+gm.cr+'학점':'-'} · 교과 ${ge?ge.cnt+'과목 '+ge.cr+'학점':'-'}`:'기준표 없음',tg(r.major.pass)];
+   case'major':return[r.cr?`기본 ${gm?gm.aOk+'영역 '+gm.cnt+'과목 '+gm.cr+'학점':'-'} · 교과 ${ge?ge.cnt+'과목 '+ge.cr+'학점':'-'}`:'기준표 없음',r.cr?tb(r.major.pass,'major'):tg(false)];
    case'dmajor':{if(!r.dm.on)return['복수교직 아님','-'];if(!r.dm.cr)return['이중전공 기준표 없음',tg(false)];
      const a=r.dm.groups.find(g=>g.name==='전공기본이수과목'),b=r.dm.groups.find(g=>g.name==='교과교육과목');
-     return[`${r.s.dual} · 기본 ${a?a.aOk+'영역 '+a.cnt+'과목 '+a.cr+'학점':'-'} · 교과 ${b?b.cnt+'과목 '+b.cr+'학점':'-'}`,tg(r.dm.pass)]}
-   case'teach':return[r.teach.rows.map(x=>`${x.name.replace(/\(.*\)/,'')} ${x.cr}`).join(' · ')+` / ${r.teach.tot}학점`,tg(r.teach.pass)];
+     return[`${r.s.dual} · 기본 ${a?a.aOk+'영역 '+a.cnt+'과목 '+a.cr+'학점':'-'} · 교과 ${b?b.cnt+'과목 '+b.cr+'학점':'-'}`,tb(r.dm.pass,'dmajor')]}
+   case'teach':return[r.teach.rows.map(x=>`${x.name.replace(/\(.*\)/,'')} ${x.cr}`).join(' · ')+` / ${r.teach.tot}학점`,tb(r.teach.pass,'teach')];
    case'grade':return[r.grade.got,tg(r.grade.pass)];
    case'apt':return[`${r.apt.got}회 / ${r.apt.need}회`,tg(r.apt.pass)];
    case'cpr':return[`${r.cpr.got}회 / 2회`,tg(r.cpr.pass)];
@@ -1333,7 +1340,23 @@ drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handle(f)}
 $('#sample').onclick=sample;
 $('#tpl').onclick=async()=>{const [t,l,sh]=TYPES.find(x=>x[0]===typ)||TYPES[0];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([COLS[t].filter(c=>c[0]!=='grade').map(c=>c[1])]),l.slice(0,30));$('#upMsg').textContent=await out(wb,`교원자격증심사_양식_${sh}.xlsx`)};
 $('#q').addEventListener('input',()=>{persistUI();renderList()});
-$('#list').onclick=e=>{const v=e.target.closest('[data-sgv]');if(v){openSgm(v.dataset.sgv);return}const q=e.target.closest('[data-q]');if(q){openQ(q.dataset.q);return}const b=e.target.closest('[data-id]');if(b){curId=b.dataset.id;setMode(2)}};
+/* 전공·이중·교직 판정을 누르면 이수 과목을 영역별 표로 */
+function openCd(id,k){const s=cur.master.find(x=>x.id===id);if(!s)return;const r=judge(s);
+  const T=(p,t)=>`<span class="tag ${p?'t-ok':'t-no'}">${t}</span>`,crs=rs=>rs.reduce((t,x)=>t+(+x.cr||0),0);
+  const grp=g=>`<h3 style="margin:14px 0 6px;font-size:15px">${esc(g.name)} <span class="hint">${g.cond.a?g.aOk+'개 영역 · ':''}${g.cnt}과목 · ${g.cr}학점 / 기준 ${g.cond.a?g.cond.a+'개 영역 · ':''}${g.cond.c}과목 · ${g.cond.cr}학점</span> ${T(g.pass,g.pass?'충족':'미비')}</h3>
+   <div class="scroll"><table class="cdt"><thead><tr><th style="width:7%">영역</th><th style="width:26%">분야</th><th>이수 과목</th><th style="width:9%">학점</th><th style="width:11%">결과</th></tr></thead><tbody>${
+   g.areas.map(a=>{const seen=new Set(),rows=a.avail.flatMap(x=>x.rows).filter(x=>!seen.has(x)&&seen.add(x));return`<tr><td class="c">${esc(a.n)}</td><td>${esc(a.name)}</td><td>${rows.length?esc(rows.map(x=>x.name).join(', ')):'-'}</td><td class="c">${rows.length?crs(rows):'-'}</td><td class="c">${T(!!a.pick,a.pick?'이수':'미이수')}</td></tr>`}).join('')}</tbody></table></div>`;
+  let title,body;
+  if(k==='teach'){title='교직 과목';const t=r.teach;
+    body=`<div class="scroll"><table class="cdt"><thead><tr><th style="width:18%">영역</th><th>이수 과목</th><th style="width:16%">이수</th><th style="width:16%">기준</th><th style="width:10%">결과</th></tr></thead><tbody>${
+     t.rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.got.length?esc(x.got.map(g=>`${g.name}(${g.cr})`).join(', ')):'-'}${x.miss.length?`<div style="color:var(--brick);font-size:13px">필수 미이수: ${esc(x.miss.join(', '))}</div>`:''}</td><td class="c">${x.c}과목 ${x.cr}학점</td><td class="c">${esc(x.need)}</td><td class="c">${T(x.pass,x.pass?'충족':'미비')}</td></tr>`).join('')
+    }<tr><td>합계</td><td></td><td class="c">${t.tot}학점</td><td class="c">${t.need}학점</td><td class="c">${T(t.pass,t.pass?'충족':'미비')}</td></tr></tbody></table></div>`}
+  else if(k==='dmajor'){title=`이중전공 과목 · ${esc(s.dual)}`;body=r.dm.groups.map(grp).join('')}
+  else{title='전공 과목';body=r.groups.map(grp).join('')}
+  $('#cdmT').innerHTML=`${esc(s.id)} ${esc(s.name)} · ${title}`;$('#cdmB').innerHTML=body;$('#cdm').hidden=false;$('#cdmX').focus()}
+$('#cdmX').onclick=()=>{$('#cdm').hidden=true};$('#cdm').addEventListener('click',e=>{if(e.target.id==='cdm')$('#cdm').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#cdm').hidden=true});
+$('#list').onclick=e=>{const cd=e.target.closest('[data-cd]');if(cd){openCd(cd.dataset.cd,cd.dataset.ck);return}const v=e.target.closest('[data-sgv]');if(v){openSgm(v.dataset.sgv);return}const q=e.target.closest('[data-q]');if(q){openQ(q.dataset.q);return}const b=e.target.closest('[data-id]');if(b){curId=b.dataset.id;setMode(2)}};
 const WHY={'개설 학과 불일치':'기준표에 있는 과목명이지만 다른 학과에서 개설된 과목이에요. 이수구분 변경 승인을 받았는지 확인하세요.',
  '짝 과목 미이수':'(1)(2) 두 과목을 모두 들어야 인정되는 과목인데 한 과목만 이수했어요.',
  '기준표 미등재':'소속 학과에서 들은 과목인데 기준표에 없어요. 기준표에서 빠진 과목인지 확인하세요.',

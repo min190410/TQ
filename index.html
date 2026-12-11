@@ -818,7 +818,9 @@ function judgeGroup(g,vc,sheet,stu){
 }
 function judgeTeach(vc,y){
   const R=TR.find(t=>y>=t.f&&y<=t.t)||TR[3];
-  const hit=(list)=>list.map(al=>{for(const n of al){const rs=vc.get(norm(n));if(rs)return rs[0]}return null});
+  /* 'A(B)' 형태의 과목명은 A 또는 B가 기준표 과목명이면 같은 과목으로 봄 (예: 인간과교육(교육학개론), 학교현장실습(교육실습)) */
+  const vm=new Map();for(const [k,rs] of vc){const m=k.match(/^(.+?)\((.+)\)$/);[k,...(m?[m[1],m[2]]:[])].forEach(v=>{if(!vm.has(v))vm.set(v,rs)})}
+  const hit=(list)=>list.map(al=>{for(const n of al){const rs=vm.get(norm(n));if(rs)return rs[0]}return null});
   const th=hit(TC['교직이론']),so=hit(TC['교직소양']),pr=hit(TC['교육실습']);
   const sum=a=>a.filter(Boolean).reduce((s,r)=>s+r.cr,0),cn=a=>a.filter(Boolean).length;
   const rows=[];

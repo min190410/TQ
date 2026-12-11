@@ -797,10 +797,16 @@ function validCourses(id){
   }
   return map;
 }
+/* 학과 이름을 대표 이름으로: 독일어교육과 = 외국어교육학부(독일어교육전공) = 독일어교육전공 (프랑스어·중국어도 같음) */
+const LANG3=['독일어교육과','프랑스어교육과','중국어교육과'];
+const dk=d=>{const n=norm(d);const k=DEPTS.find(x=>n.includes(x.replace('과','')));return k||(n.includes('외국어교육학부')?'외국어교육학부':nd(d))};
 function ownerOk(open,owner,sheet,stuDept){
   const a=nd(open),o=nd(owner);
   if(a===o)return true;
   if(o===sheet&&(a===nd(stuDept)||a==='외국어교육학부'))return true;
+  const A=dk(open),O=dk(owner),S=dk(sheet);
+  if(A===O)return true;
+  if(LANG3.includes(S)){const f=[S,'외국어교육학부'];if(f.includes(A)&&f.includes(O))return true}
   return false;
 }
 function findRow(vc,name,owner,sheet,stu){const rs=vc.get(norm(name));if(!rs)return null;return rs.find(r=>ownerOk(r.open,owner,sheet,stu))||null}
@@ -854,7 +860,7 @@ function judge(s){
     const names=new Map();cr.groups.forEach(g=>g.areas.forEach(a=>a.c.forEach(([n,o])=>names.set(norm(n),o))));
     for(const [k,rs] of vc){if(names.has(k)&&!groups.some(g=>g.counted.has(k)))rs.forEach(r=>checks.push([r.open,r.name,r.cr,ownerOk(r.open,names.get(k),cr.dept,s.dept)?'짝 과목 미이수':'개설 학과 불일치','major']))}
     const teachN=new Set(Object.values(TC).flat(2).map(norm));
-    if(groups.some(g=>!g.pass))for(const [k,rs] of vc){if(!names.has(k)&&!teachN.has(k)&&nd(rs[0].open)===nd(s.dept))checks.push([rs[0].open,rs[0].name,rs[0].cr,'기준표 미등재','major'])}
+    if(groups.some(g=>!g.pass))for(const [k,rs] of vc){if(!names.has(k)&&!teachN.has(k)&&(nd(rs[0].open)===nd(s.dept)||dk(rs[0].open)===dk(s.dept)))checks.push([rs[0].open,rs[0].name,rs[0].cr,'기준표 미등재','major'])}
     groups.forEach(g=>{if(g.pass)return;
       const miss=g.areas.filter(a=>!a.pick);
       if(miss.length)miss.forEach(a=>lacks.push([g.name,`${a.n}. ${a.name}`,a.opts.slice(0,3).map(x=>x.o.map(c=>c[0]).join('+')).join(', ')+(a.opts.length>3?' 등':''),'미이수']));

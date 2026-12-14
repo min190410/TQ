@@ -270,7 +270,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </div></div>
 <div class="modal" id="qm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="qmT">
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="qmT"></h2><button id="qmX" aria-label="닫기">닫기</button></div>
-  <div class="scroll"><table><thead><tr><th style="width:18%">항목</th><th style="width:30%">내용</th><th>무엇이 문제인지</th></tr></thead><tbody id="qmB"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th style="width:16%">항목</th><th style="width:28%">내용</th><th>무엇이 문제인지</th><th style="width:13%">처리</th></tr></thead><tbody id="qmB"></tbody></table></div>
   <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="pri" id="qmGo">리포트 보기</button></div>
 </div></div>
 <div class="modal" id="cdm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="cdmT" style="max-width:860px">
@@ -628,7 +628,7 @@ const CONFIG={CLIENT_ID:'362627178025-bljkdcn45151q7q21aetpf33polvh012.apps.goog
 const ROOT=(CONFIG.FOLDER_NAME||'교원자격증 심사').trim(),API='https://www.googleapis.com/drive/v3',UP='https://www.googleapis.com/upload/drive/v3';
 const G={on:false,token:null,exp:0,email:'',tc:null,fc:{},dirty:new Set()};
 const ser=v=>({master:v.master,course:v.course,dual:[...v.dual],grad:v.grad||{},ups:v.ups||{}});
-const serW=v=>({sg:[...v.sg],sgr:v.sgr,nt:v.nt,memos:v.memos,hist:v.hist});
+const serW=v=>({sg:[...v.sg],sgr:v.sgr,nt:v.nt,memos:v.memos,hist:v.hist,ok:v.ok||{}});
 const say=m=>{$('#svState').textContent=m;subShow()};
 function subShow(){const bad=/못했|멈췄/.test($('#svState').textContent);$('#svState').hidden=!bad;$('#subBar').hidden=!(bad||!$('#relog').hidden||$('#yrErr').textContent)}
 function needLogin(){G.token=null;try{sessionStorage.removeItem('gtok')}catch(e){};$('#relog').hidden=false;say('로그인 시간이 지나 저장이 멈췄어요')}
@@ -684,7 +684,7 @@ async function loadKey(k){const st=ST[k]=ST[k]||blank();if(!G.on||st._loaded)ret
   try{const d=await getJSON([...stagePartsOf(k),'판정 결과·메모'],'작업데이터.json');
     if(d){st.master=d.master||[];st.course=d.course||[];st.dual=new Set(d.dual||[]);st.grad=d.grad||{};st.ups=d.ups||{}}
     const w=await getJSON([...stagePartsOf(k),'판정 결과·메모'],'담당자입력.json');
-    if(w){st.sg=new Set(w.sg||[]);st.sgr=w.sgr||{};st.nt=w.nt||{};st.memos=w.memos||{};st.hist=w.hist||[]}}
+    if(w){st.sg=new Set(w.sg||[]);st.sgr=w.sgr||{};st.nt=w.nt||{};st.memos=w.memos||{};st.hist=w.hist||[];st.ok=w.ok||{}}}
   catch(e){st._loaded=false;if(e.message!=='auth')say('드라이브에서 불러오지 못했어요')}
   return st}
 const ST={};let cur=null,typ='master',cond='all',mode=1,curId=null;
@@ -692,7 +692,7 @@ const ST={};let cur=null,typ='master',cond='all',mode=1,curId=null;
 /* ---------- 차수 ---------- */
 const key=()=>`${$('#yr').value}|${$('#sem').value}`;
 const pathParts=()=>[`${$('#yr').value}년도`,$('#sem').value];
-function blank(){return{master:[],course:[],grad:{},dual:new Set(),sg:new Set(),sgr:{},nt:{},hist:[],memos:{},ups:{}}}
+function blank(){return{master:[],course:[],grad:{},dual:new Set(),sg:new Set(),sgr:{},nt:{},hist:[],memos:{},ups:{},ok:{}}}
 async function switchKey(){
   const y=$('#yr').value;
   if(!/^\d{4}$/.test(y)){$('#yrErr').textContent='연도는 숫자 4자리로 입력하세요';subShow();return}
@@ -857,12 +857,12 @@ function ownerOk(open,owner,sheet,stuDept){
   if(LANG3.includes(S)){const f=[S,'외국어교육학부'];if(f.includes(A)&&f.includes(O))return true}
   return false;
 }
-function findRow(vc,name,owner,sheet,stu){const rs=vc.get(norm(name));if(!rs)return null;return rs.find(r=>ownerOk(r.open,owner,sheet,stu))||null}
-function judgeGroup(g,vc,sheet,stu){
+function findRow(vc,name,owner,sheet,stu,ex){const rs=vc.get(norm(name));if(!rs)return null;return rs.find(r=>ownerOk(r.open,owner,sheet,stu)||(ex&&ex.own.has(norm(r.name)+'|'+r.open)))||null}
+function judgeGroup(g,vc,sheet,stu,ex){
   const areas=g.areas.map(a=>{
     const singles=[],pairs={};
-    for(const [nm,own,pid] of a.c){if(pid)(pairs[pid]=pairs[pid]||[]).push([nm,own]);else singles.push([[nm,own]])}
-    const opts=[...singles,...Object.values(pairs)].map(o=>{const rows=o.map(([n,w])=>findRow(vc,n,w,sheet,stu));return{o,rows,ok:rows.every(Boolean)}});
+    for(const [nm,own,pid] of a.c){if(pid){(pairs[pid]=pairs[pid]||[]).push([nm,own]);if(ex&&ex.pair.has(norm(nm)))singles.push([[nm,own]])}else singles.push([[nm,own]])}
+    const opts=[...singles,...Object.values(pairs)].map(o=>{const rows=o.map(([n,w])=>findRow(vc,n,w,sheet,stu,ex));return{o,rows,ok:rows.every(Boolean)}});
     return{n:a.n,name:a.name,opts,avail:opts.filter(x=>x.ok)};
   });
   const counted=new Map();
@@ -900,11 +900,14 @@ function judgeTeach(vc,y){
 function judge(s){
   if(cur.cache.has(s.id))return cur.cache.get(s.id);
   const y=year(s.id),vc=validCourses(s.id),cr=critFor(s),checks=[],lacks=[];
+  /* 담당자 승인(예외 처리): 개설 학과 불일치 → 그 과목 인정, 짝 과목 미이수 → 한 과목만으로 인정, 나머지 → 확인 필요에서 뺌 */
+  const okK=cur.ok?.[s.id]||[],okP=okK.map(k=>JSON.parse(k));
+  const ex={own:new Set(okP.filter(c=>c[3].startsWith('개설 학과 불일치')).map(c=>norm(c[1])+'|'+c[0])),pair:new Set(okP.filter(c=>c[3].startsWith('짝 과목 미이수')).map(c=>norm(c[1])))};
   const hasCourses=(cur.byId.get(s.id)||[]).length>0;
   if(!hasCourses)checks.push(['','교과목 이수 데이터','','이수 내역 없음','major dmajor teach']);
   let groups=[];
   if(cr){
-    groups=cr.groups.map(g=>judgeGroup(g,vc,cr.dept,s.dept));
+    groups=cr.groups.map(g=>judgeGroup(g,vc,cr.dept,s.dept,ex));
     const names=new Map();cr.groups.forEach(g=>g.areas.forEach(a=>a.c.forEach(([n,o])=>names.set(norm(n),o))));
     for(const [k,rs] of vc){if(names.has(k)&&!groups.some(g=>g.counted.has(k)))rs.forEach(r=>checks.push([r.open,r.name,r.cr,ownerOk(r.open,names.get(k),cr.dept,s.dept)?'짝 과목 미이수':'개설 학과 불일치','major']))}
     const teachN=new Set(Object.values(TC).flat(2).map(norm));
@@ -922,7 +925,7 @@ function judge(s){
     if(!s.dual)checks.push(['','이중전공','','복수교직인데 이중전공 값 없음','dmajor']);
     else if(!dcr)checks.push(['',s.dual,'','이중전공 학과의 기준표 없음','dmajor']);
     else{
-      dm.groups=dcr.groups.map(g=>judgeGroup(g,vc,dcr.dept,s.dual));
+      dm.groups=dcr.groups.map(g=>judgeGroup(g,vc,dcr.dept,s.dual,ex));
       dm.pass=dm.groups.every(g=>g.pass);
       const used=new Set(groups.flatMap(g=>[...g.counted.keys()]));
       const dn=new Map();dcr.groups.forEach(g=>g.areas.forEach(a=>a.c.forEach(([n,o])=>dn.set(norm(n),o))));
@@ -954,7 +957,8 @@ function judge(s){
   if(!nt.pass)lacks.push(['무시험검정원서','접수','수령일 없음','미접수']);
   const major={pass:!!cr&&groups.every(g=>g.pass)};
   const all=major.pass&&dm.pass&&teach.pass&&grade.pass&&apt.pass&&cpr.pass&&sg.pass&&nt.pass;
-  const r={s,y,cr,groups,major,dm,teach,grade,apt,cpr,sg,nt,all,checks,lacks,dual:isDual};
+  const ckey=c=>JSON.stringify([c[0],c[1],c[2],c[3],c[4]]),okS=new Set(okK);
+  const r={s,y,cr,groups,major,dm,teach,grade,apt,cpr,sg,nt,all,checks:checks.filter(c=>!okS.has(ckey(c))),okd:okP,lacks,dual:isDual};
   cur.cache.set(s.id,r);return r;
 }
 const fdate=d=>d&&/^\d{8}$/.test(d)?`${d.slice(0,4)}. ${+d.slice(4,6)}. ${+d.slice(6,8)}.`:'-';
@@ -1435,9 +1439,18 @@ const WHY={'개설 학과 불일치':'기준표에 있는 과목명이지만 다
 let qId=null;
 function openQ(id,byCond){const s=cur.master.find(x=>x.id===id);if(!s)return;const r=judge(s);qId=id;const cs=byCond?cks(r):r.checks;
   $('#qmT').textContent=`${s.id} ${s.name} · 확인 필요 ${cs.length}건`;
-  $('#qmB').innerHTML=cs.map(c=>`<tr><td>${esc(c[0]||'-')}</td><td>${esc(c[1])}${c[2]!==''?` (${esc(c[2])}학점)`:''}</td><td><b>${esc(c[3])}</b><div class="why" style="font-size:13px;color:var(--ink2)">${esc(WHY[c[3]]||'')}</div></td></tr>`).join('');
+  const ck=c=>esc(JSON.stringify([c[0],c[1],c[2],c[3],c[4]]));qBy=byCond;
+  const od=byCond?r.okd.filter(c=>cond==='all'||(c[4]||'').split(' ').includes(cond)):r.okd;
+  $('#qmB').innerHTML=cs.map(c=>`<tr><td>${esc(c[0]||'-')}</td><td>${esc(c[1])}${c[2]!==''?` (${esc(c[2])}학점)`:''}</td><td><b>${esc(c[3])}</b><div class="why" style="font-size:13px;color:var(--ink2)">${esc(WHY[c[3]]||'')}</div></td><td class="c"><button class="qbtn" data-ok="${ck(c)}">승인</button></td></tr>`).join('')
+   +od.map(c=>`<tr style="color:var(--ink2)"><td>${esc(c[0]||'-')}</td><td>${esc(c[1])}${c[2]!==''?` (${esc(c[2])}학점)`:''}</td><td><b>${esc(c[3])}</b> <span class="tag t-ok">승인함</span></td><td class="c"><button class="qbtn" data-unok="${ck(c)}">승인 취소</button></td></tr>`).join('')
+   ||'<tr><td colspan="4" class="empty">확인 필요 항목이 없어요.</td></tr>';
   $('#qm').hidden=false;$('#qmX').focus()}
 const closeQ=()=>{$('#qm').hidden=true};
+let qBy=false;
+$('#qmB').addEventListener('click',e=>{const a=e.target.closest('[data-ok]'),u=e.target.closest('[data-unok]');if(!a&&!u||!qId)return;
+  cur.ok=cur.ok||{};const k=(a||u).dataset[a?'ok':'unok'],L=new Set(cur.ok[qId]||[]);a?L.add(k):L.delete(k);
+  if(L.size)cur.ok[qId]=[...L];else delete cur.ok[qId];cur.cache.delete(qId);persistWork();
+  openQ(qId,qBy);renderList();if(!$('#rep').closest('[hidden]'))stuList()});
 $('#qmX').onclick=closeQ;$('#qm').addEventListener('click',e=>{if(e.target.id==='qm')closeQ()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#qm').hidden)closeQ()});
 $('#qmGo').onclick=()=>{closeQ();curId=qId;setMode(2)};

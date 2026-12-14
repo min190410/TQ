@@ -906,8 +906,7 @@ function judge(s){
     groups=cr.groups.map(g=>judgeGroup(g,vc,'m',ex));
     const names=new Map();cr.groups.forEach(g=>g.areas.forEach(a=>a.c.forEach(([n,o])=>names.set(norm(n),o))));
     for(const [k,rs] of vc){if(names.has(k)&&!groups.some(g=>g.counted.has(k)))rs.forEach(r=>checks.push([r.kind,r.name,r.cr,kc(r.kind)==='m'?'짝 과목 미이수':'이수구분 불일치','major']))}
-    const teachN=new Set(Object.values(TC).flat(2).map(norm));
-    if(groups.some(g=>!g.pass))for(const [k,rs] of vc){if(!names.has(k)&&!teachN.has(k)&&kc(rs[0].kind)==='m')checks.push([rs[0].kind,rs[0].name,rs[0].cr,'기준표 미등재','major'])}
+    /* 기준표에 없는 과목은 심사 대상 과목이 아니므로 보지 않음 */
     groups.forEach(g=>{if(g.pass)return;
       const miss=g.areas.filter(a=>!a.pick);
       if(miss.length)miss.forEach(a=>lacks.push([g.name,`${a.n}. ${a.name}`,a.opts.slice(0,3).map(x=>x.o.map(c=>c[0]).join('+')).join(', ')+(a.opts.length>3?' 등':''),'미이수']));
@@ -1427,7 +1426,6 @@ $('#list').onclick=e=>{const cd=e.target.closest('[data-cd]');if(cd){openCd(cd.d
 const WHY={'이수구분 불일치':'기준표에 있는 과목명이지만 이수구분이 1전공(전공)이 아니에요. 이수구분 변경 승인을 받았는지 확인하세요.',
  '이수구분 없음':'교과목 이수 데이터에 이수구분 값이 없어요. 이수구분 열이 있는 파일로 다시 올려 주세요.',
  '짝 과목 미이수':'(1)(2) 두 과목을 모두 들어야 인정되는 과목인데 한 과목만 이수했어요.',
- '기준표 미등재':'소속 학과에서 들은 과목인데 기준표에 없어요. 기준표에서 빠진 과목인지 확인하세요.',
  '이 학과의 기준표 없음':'이 학과의 전공 기준표가 없어서 전공 과목을 판정하지 못했어요.',
  '이수 내역 없음':'교과목 이수 데이터에 이 학생의 행이 없어요. 교과목 파일을 올렸는지 확인하세요.',
  '값 없음':'2009~2012학번은 전체 백분율로 성적을 판정하는데 값이 비어 있어요.',

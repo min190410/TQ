@@ -609,7 +609,7 @@ const COLS={
  course:[['id','학번'],['open','개설 학과'],['cname','교과목명'],['cr','학점'],['re','재수강'],['disc','폐기사유'],['grade','등급']],
  grad:[['id','학번'],['res','졸업사정 결과']],
  dual:[['id','학번']],
- nt:[['id','학번'],['name','이름'],['rdate','접수일']]};
+ nt:[['id','학번'],['name','이름'],['rdate','접수일'],['memo','비고']]};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s??'').replace(/\s+/g,'').replace(/[.·ㆍ・‧,]/g,'').replace(/（/g,'(').replace(/）/g,')');
@@ -725,7 +725,7 @@ function headerMap(rows,type){
    apt:[/인적성/],cpr:[/cpr|심폐|응급/i],email:[/메일|^e?-?mail/i],
    open:[/개설학과/,/^crsstrctnm$/i,/주관학과/],cname:[/교과목명/,/^subjtnakr/i],cr:[/^학점(수)?$/,/unitnum|\(학점\)/i],
    grade:[/^등급$/,/assmtnm|\(등급\)/i,/^성적$/],re:[/재수강/],disc:[/폐기/],
-   rdate:[/^접수일(자)?$/,/^수령일(자)?$/,/^제출일(자)?$/],res:[/사정결과/,/^졸업(사정)?(결과|여부|판정|구분)?$/,/^(판정|결과|사정)$/]};
+   memo:[/^비고$/],rdate:[/^접수일(자)?$/,/^수령일(자)?$/,/^제출일(자)?$/],res:[/사정결과/,/^졸업(사정)?(결과|여부|판정|구분)?$/,/^(판정|결과|사정)$/]};
   for(const [k] of COLS[type]){
     const i=names.findIndex((n,i)=>!used.has(i)&&(al[k]||[]).some(r=>r.test(n)));
     if(i>=0){m[k]=i;used.add(i)}
@@ -750,7 +750,7 @@ function parse(rows,type){
     else if(type==='course'){const cr=num(g('cr'));if(cr==null){bad++;continue}
       out.push({id,open:String(g('open')||''),name:String(g('cname')||''),cr,grade:String(g('grade')||'').trim(),re:String(g('re')||'').trim(),disc:String(g('disc')||'').trim()})}
     else if(type==='grad')out.push({id,res:String(g('res')??'').trim()});
-    else if(type==='nt'){const d=ntDate(g('rdate'));if(!d){bad++;continue}out.push({id,date:d})}
+    else if(type==='nt'){const d=ntDate(g('rdate'));if(!d){bad++;continue}out.push({id,date:d,rej:/반려/.test(String(g('memo')||''))})}
     else out.push({id});
   }
   return{rows:out,bad};
@@ -768,12 +768,14 @@ async function readFile(f){
 function apply(type,res,how){
   if(type==='dual'){if(how==='replace')cur.dual=new Set();res.rows.forEach(r=>cur.dual.add(r.id));return}
   if(type==='grad'){if(how==='replace'||!cur.grad)cur.grad={};res.rows.forEach(r=>cur.grad[r.id]=r.res);return}
-  /* 무시험검정 접수 기록 → 무시험검정원서 수령일. 손으로 적어 둔 수령일은 지우지 않음.
+  /* 무시험검정 접수 기록 → 무시험검정원서 수령일. 비고에 '반려'가 적힌 줄은 받지 않은 것으로 봄.
      '기존 데이터에 추가'는 수령일이 빈 학생만 채우고, '기존 데이터 변경'은 파일에 있는 학생의 수령일을 파일 값으로 바꿈.
-     한 학생이 여러 번 접수했으면 가장 이른 접수일을 씀. */
-  if(type==='nt'){const first={};res.rows.forEach(r=>{if(!first[r.id]||r.date<first[r.id])first[r.id]=r.date});
-    let n=0;Object.keys(first).forEach(id=>{if(how==='replace'||!cur.nt[id]){if(cur.nt[id]!==first[id])n++;cur.nt[id]=first[id]}});
-    res.ntSet=n;res.ntStu=Object.keys(first).length;if(cur.cache)cur.cache.clear();return}
+     한 학생이 여러 번 접수했으면 반려되지 않은 접수 중 가장 이른 접수일을 씀.
+     파일 속 접수가 모두 반려된 학생은 어느 방식이든 수령일을 지움. */
+  if(type==='nt'){const first={},seen=new Set();res.rows.forEach(r=>{seen.add(r.id);if(r.rej)return;if(!first[r.id]||r.date<first[r.id])first[r.id]=r.date});
+    let n=0,cl=0;seen.forEach(id=>{if(!first[id]){if(cur.nt[id]){delete cur.nt[id];cl++}return}
+      if(how==='replace'||!cur.nt[id]){if(cur.nt[id]!==first[id])n++;cur.nt[id]=first[id]}});
+    res.ntSet=n;res.ntClr=cl;res.ntStu=seen.size;res.ntRej=res.rows.filter(r=>r.rej).length;if(cur.cache)cur.cache.clear();return}
   cur[type]=how==='replace'?res.rows:cur[type].concat(res.rows);
 }
 async function handle(f){
@@ -790,7 +792,7 @@ async function handle(f){
     cur.hist.unshift({at:stamp(true),type:label,file:f.name,n:res.rows.length,q:res.bad});
     let saved='';
     if(G.on){try{await putFile([...stagePartsOf(key()),label],`${stamp()}_${f.name}`,f,f.type||'application/octet-stream',false);saved=' 원본 파일을 드라이브에 보관했어요.'}catch(e){saved=' 원본 파일은 드라이브에 올리지 못했어요. '+driveErr(e).replace('저장하지 못했어요. ','')+'.'}}
-    m.textContent=`${label} ${res.rows.length.toLocaleString()}건을 인식했어요.`+(orphan?` 종합 데이터에 없는 학생 ${orphan.toLocaleString()}건은 빼고 담았어요.`:'')+(typ==='grad'?(()=>{const c=k=>cur.master.filter(s=>gradCat(s.id)===k).length;return` 졸업예정자 ${cur.master.length}명 중 졸업 ${tgt().length}명이 심사 대상이에요.`+(cur.master.length>tgt().length?` 추가학기 ${c('추가학기')}명·졸업대기 ${c('졸업대기')}명${c('결과 없음')?`·결과 없음 ${c('결과 없음')}명`:''}은 졸업예정자 목록의 졸업사정 결과 열에서 볼 수 있어요.`:'')})():'')+(res.excl?` 사범대학 외 학생 ${res.excl}명은 제외했어요.`:'')+(typ==='nt'?` ${res.ntStu}명의 무시험검정원서 수령일을 확인했고, 그중 ${res.ntSet}명을 새로 채우거나 바꿨어요.`+(HOW==='replace'?'':' 이미 적혀 있던 수령일은 그대로 두었어요.'):'')+(res.bad?` 학번 형식이 맞지 않는 줄 ${res.bad}건은 읽지 않았어요.`:'')+saved;
+    m.textContent=`${label} ${res.rows.length.toLocaleString()}건을 인식했어요.`+(orphan?` 종합 데이터에 없는 학생 ${orphan.toLocaleString()}건은 빼고 담았어요.`:'')+(typ==='grad'?(()=>{const c=k=>cur.master.filter(s=>gradCat(s.id)===k).length;return` 졸업예정자 ${cur.master.length}명 중 졸업 ${tgt().length}명이 심사 대상이에요.`+(cur.master.length>tgt().length?` 추가학기 ${c('추가학기')}명·졸업대기 ${c('졸업대기')}명${c('결과 없음')?`·결과 없음 ${c('결과 없음')}명`:''}은 졸업예정자 목록의 졸업사정 결과 열에서 볼 수 있어요.`:'')})():'')+(res.excl?` 사범대학 외 학생 ${res.excl}명은 제외했어요.`:'')+(typ==='nt'?` ${res.ntStu}명의 무시험검정원서 수령일을 확인했고, 그중 ${res.ntSet}명을 새로 채우거나 바꿨어요.`+(res.ntRej?` 반려된 접수 ${res.ntRej}건은 수령으로 보지 않았어요.`:'')+(res.ntClr?` 접수가 모두 반려된 ${res.ntClr}명은 수령일을 지웠어요.`:'')+(HOW==='replace'?'':(res.ntClr?' 그 밖에':'')+' 이미 적혀 있던 수령일은 그대로 두었어요.'):'')+(res.bad?` 학번 형식이 맞지 않는 줄 ${res.bad}건은 읽지 않았어요.`:'')+saved;
     persistData();persistWork();
     render();
   }catch(e){m.className='msg err';m.textContent='파일을 읽지 못했어요. 엑셀(.xlsx) 파일인지 확인해 주세요.'}

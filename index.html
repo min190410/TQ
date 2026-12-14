@@ -1005,38 +1005,41 @@ const tgt=()=>hasGrad()?cur.master.filter(s=>!['추가학기 이수대상','결�
 /* 조건별 조회 범위: FL.sc==='pre' 졸업예정자(종합 전체), 그 밖은 대상(졸업) */
 const isPre=()=>FL.sc==='pre';
 const base=()=>isPre()?cur.master:tgt();
-const FV={pass:r=>passOf(r)?'충족':'미비',chk:r=>cks(r).length?'있음':'없음',dept:r=>r.s.dept,gc:r=>gradCat(r.s.id)};
-const FOPT={pass:()=>['충족','미비'],chk:()=>['있음','없음'],dept:()=>[...new Set(base().map(s=>s.dept))].sort(),gc:()=>GCAT.filter(k=>cur.master.some(s=>gradCat(s.id)===k))};
+const FV={pass:r=>passOf(r)?'충족':'미비',chk:r=>cks(r).length?'있음':'없음',dept:r=>r.s.dept,gc:r=>gradCat(r.s.id),yr:r=>String(r.s.id).slice(0,4)};
+const FOPT={pass:()=>['충족','미비'],chk:()=>['있음','없음'],dept:()=>[...new Set(base().map(s=>s.dept))].sort(),gc:()=>GCAT.filter(k=>cur.master.some(s=>gradCat(s.id)===k)),yr:()=>[...new Set(base().map(s=>String(s.id).slice(0,4)))].sort()};
 const fOk=(r,skip)=>Object.keys(FL).every(k=>k===skip||!FL[k]||!FV[k]||FL[k].includes(FV[k](r)));
-function rowsNow(){const q=norm($('#q').value);return base().map(judge).filter(r=>inCond(r)&&fOk(r)&&(!q||norm(r.s.id).includes(q)||norm(r.s.name).includes(q)))}
+/* 학번 정렬: 'asc' 이전 학번→최신 학번, 'desc' 최신→이전 */
+const bySort=(rs,o)=>o?rs.slice().sort((a,b)=>(o==='asc'?1:-1)*String(a.s.id).localeCompare(String(b.s.id))):rs;
+function rowsNow(){const q=norm($('#q').value);return bySort(base().map(judge).filter(r=>inCond(r)&&fOk(r)&&(!q||norm(r.s.id).includes(q)||norm(r.s.name).includes(q))),FL.sort)}
 function refreshStats(){const dk=r=>inCond(r)&&(!FL.dept||FL.dept.includes(r.s.dept));statsOf(tgt().map(judge).filter(dk),cur.master.map(judge).filter(dk).length)}
 function renderList(){
   const L=$('#list');
   if(!cur.master.length){L.innerHTML='<div class="empty">종합 데이터를 먼저 올려 주세요.</div>';$('#stats').innerHTML='';return}
   refreshStats();
-  const rs=rowsNow(),fb=k=>`<button class="flt ${FL[k]?'on':''}" data-f="${k}" aria-label="필터">▼</button>`;
+  const rs=rowsNow(),fb=k=>`<button class="flt ${FL[k]||(k==='yr'&&FL.sort)?'on':''}" data-f="${k}" aria-label="필터">▼</button>`;
   const gC=isPre(),nC=gC?7:6;
-  L.innerHTML=`<div class="scroll"><table><thead><tr><th>학번</th><th>성명</th><th>학과${fb('dept')}</th>${gC?`<th>졸업사정 결과${fb('gc')}</th>`:''}<th>이수 현황</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
+  L.innerHTML=`<div class="scroll"><table><thead><tr><th>학번${fb('yr')}</th><th>성명</th><th>학과${fb('dept')}</th>${gC?`<th>졸업사정 결과${fb('gc')}</th>`:''}<th>이수 현황</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
     return`<tr><td><button class="idl" data-id="${esc(r.s.id)}">${esc(r.s.id)}</button></td><td>${esc(r.s.name)}</td><td>${esc(r.s.dept)}</td>${gC?`<td>${['졸업','-'].includes(gradCat(r.s.id))?gradCat(r.s.id):`<span class="tag t-q">${gradCat(r.s.id)}</span>`}</td>`:''}<td>${cond==='sg'||cond==='nt'?a:esc(a)}</td><td>${b}</td><td class="n">${cks(r).length?`<button class="qbtn" data-q="${esc(r.s.id)}">${cks(r).length}건</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="${nC}" class="empty">${cond==='dmajor'&&!cur.dual.size?'복수교직 대상 학생이 없어요.':'조건에 맞는 학생이 없어요.'}</td></tr>`}</tbody></table></div>`;
 }
 /* 엑셀식 열 필터: c=조건별 조회 목록, s=학생 명단 */
 const uniq=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'ko'));
 const FG={
   c:{get:()=>FL,V:FV,O:FOPT,after:()=>renderList()},
-  s:{get:()=>SFL,V:{col:r=>r.s.college||'-',dept:r=>r.s.dept,pass:r=>r.all?'충족':'미비',chk:r=>r.checks.length?'있음':'없음'},
-     O:{col:()=>uniq(tgt().map(s=>s.college||'-')),dept:()=>uniq(tgt().map(s=>s.dept)),pass:()=>['충족','미비'],chk:()=>['있음','없음']},after:()=>stuList()}
+  s:{get:()=>SFL,V:{col:r=>r.s.college||'-',dept:r=>r.s.dept,pass:r=>r.all?'충족':'미비',chk:r=>r.checks.length?'있음':'없음',yr:r=>String(r.s.id).slice(0,4)},
+     O:{col:()=>uniq(tgt().map(s=>s.college||'-')),dept:()=>uniq(tgt().map(s=>s.dept)),pass:()=>['충족','미비'],chk:()=>['있음','없음'],yr:()=>[...new Set(tgt().map(s=>String(s.id).slice(0,4)))].sort()},after:()=>stuList()}
 };
 let fmKey=null,fmG='c';
 function openFm(btn){
   const k=btn.dataset.f,g=btn.dataset.g||'c',G2=FG[g],F=G2.get(),fm=$('#fm');
   if(fmKey===k&&fmG===g&&!fm.hidden){fm.hidden=true;fmKey=null;return}fmKey=k;fmG=g;
   const opts=G2.O[k](),sel=F[k]||opts;
-  fm.innerHTML=`<label><input type="checkbox" data-fa ${!F[k]?'checked':''}>(모두 선택)</label><hr>`+opts.map(o=>`<label><input type="checkbox" data-fo="${esc(o)}" ${sel.includes(o)?'checked':''}>${esc(o)}</label>`).join('');
+  fm.innerHTML=(k==='yr'?`<label><input type="radio" name="fs" data-fs="asc" ${F.sort==='asc'?'checked':''}>이전 학번 → 최신 학번</label><label><input type="radio" name="fs" data-fs="desc" ${F.sort==='desc'?'checked':''}>최신 학번 → 이전 학번</label><hr>`:'')+`<label><input type="checkbox" data-fa ${!F[k]?'checked':''}>(모두 선택)</label><hr>`+opts.map(o=>`<label><input type="checkbox" data-fo="${esc(o)}" ${sel.includes(o)?'checked':''}>${esc(o)}</label>`).join('');
   fm.hidden=false;const r=btn.getBoundingClientRect(),c=fm.offsetParent?fm.offsetParent.getBoundingClientRect():{left:0,top:0};
   fm.style.left=(r.left-c.left-8)+'px';fm.style.top=(r.bottom-c.top+4)+'px';
 }
 $('#fm').addEventListener('change',e=>{
   const k=fmKey;if(!k)return;const G2=FG[fmG],F=G2.get(),opts=G2.O[k]();
+  if(e.target.hasAttribute('data-fs')){F.sort=e.target.dataset.fs;persistUI();G2.after();return}
   if(e.target.hasAttribute('data-fa'))F[k]=e.target.checked?null:[];
   else{const s=[...$('#fm').querySelectorAll('[data-fo]')].filter(x=>x.checked).map(x=>x.dataset.fo);F[k]=s.length===opts.length?null:s}
   $('#fm').querySelectorAll('[data-fo]').forEach(x=>x.checked=!F[k]||F[k].includes(x.dataset.fo));$('#fm').querySelector('[data-fa]').checked=!F[k];
@@ -1100,12 +1103,12 @@ function report(r,withMemo){
   </div><div class="sec"><h4>${N(5+o)}. 부족 및 확인 필요 사항</h4>${sec5}
   </div></div>`;
 }
-function stuRows(){const V=FG.s.V,q=curId?'':norm($('#sid').value);return tgt().slice().sort((a,b)=>(a.college+'|'+a.dept+'|'+a.id).localeCompare(b.college+'|'+b.dept+'|'+b.id,'ko')).map(judge).filter(r=>Object.keys(SFL).every(k=>!SFL[k]||!V[k]||SFL[k].includes(V[k](r)))&&(!q||norm(r.s.id).includes(q)||norm(r.s.name).includes(q)))}
+function stuRows(){const V=FG.s.V,q=curId?'':norm($('#sid').value);return bySort(tgt().slice().sort((a,b)=>(a.college+'|'+a.dept+'|'+a.id).localeCompare(b.college+'|'+b.dept+'|'+b.id,'ko')).map(judge).filter(r=>Object.keys(SFL).every(k=>!SFL[k]||!V[k]||SFL[k].includes(V[k](r)))&&(!q||norm(r.s.id).includes(q)||norm(r.s.name).includes(q))),SFL.sort)}
 function stuList(){
   if(!cur.master.length){$('#v2N').textContent='';$('#rep').innerHTML='<div class="empty">종합 데이터를 먼저 올려 주세요.</div>';return}
-  const rs=stuRows(),fb=k=>`<button class="flt ${SFL[k]?'on':''}" data-g="s" data-f="${k}" aria-label="필터">▼</button>`
+  const rs=stuRows(),fb=k=>`<button class="flt ${SFL[k]||(k==='yr'&&SFL.sort)?'on':''}" data-g="s" data-f="${k}" aria-label="필터">▼</button>`
   $('#v2T').textContent='학생 명단';$('#v2N').textContent=`${rs.length}명`;
-  $('#rep').innerHTML=`<div class="scroll"><table class="stu"><thead><tr><th>단과대학${fb('col')}</th><th>소속 학과${fb('dept')}</th><th>학번</th><th>이름</th><th>판정 결과${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>`<tr data-sid="${esc(r.s.id)}" tabindex="0"><td>${esc(r.s.college||'-')}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.id)}</td><td>${esc(r.s.name)}</td><td><span class="tag ${r.all?'t-ok':'t-no'}">${r.all?'충족':'미비'}</span></td><td>${r.checks.length?`<button class="qbtn" data-q="${esc(r.s.id)}">${r.checks.length}건</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">조건에 맞는 학생이 없어요.</td></tr>'}</tbody></table></div>`;
+  $('#rep').innerHTML=`<div class="scroll"><table class="stu"><thead><tr><th>단과대학${fb('col')}</th><th>소속 학과${fb('dept')}</th><th>학번${fb('yr')}</th><th>이름</th><th>판정 결과${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>`<tr data-sid="${esc(r.s.id)}" tabindex="0"><td>${esc(r.s.college||'-')}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.id)}</td><td>${esc(r.s.name)}</td><td><span class="tag ${r.all?'t-ok':'t-no'}">${r.all?'충족':'미비'}</span></td><td>${r.checks.length?`<button class="qbtn" data-q="${esc(r.s.id)}">${r.checks.length}건</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">조건에 맞는 학생이 없어요.</td></tr>'}</tbody></table></div>`;
 }
 function showStudent(id,quiet){
   const msg=$('#v2Msg');msg.textContent='';

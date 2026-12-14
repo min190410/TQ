@@ -618,7 +618,7 @@ const norm=s=>String(s??'').replace(/\s+/g,'').replace(/[.·ㆍ・‧,]/g,'').re
 const nd=s=>norm(s).replace(/\(.*?\)/g,'');
 const cnt=v=>{const s=String(v??'').trim();if(!s||s==='-')return 0;if(/^\d+(\.0+)?$/.test(s))return parseInt(s,10);return s.split(',').map(x=>x.trim()).filter(Boolean).length};
 const aptCnt=v=>{const s=String(v??'').trim();if(!s||s==='-')return{n:0,ok:true};const m=s.match(/\((\d)\)\s*$/);if(m)return{n:+m[1],ok:true};if(/^\d+$/.test(s))return{n:+s,ok:true};return{n:0,ok:false}};
-/* 졸업사정 판정결과 값: 정확히 '졸업'만 심사 대상. 판정보류·졸업대기(수료)·추가학기 이수대상은 졸업예정자 목록에만 */
+/* 졸업사정 판정결과: 추가학기 이수대상을 뺀 졸업·판정보류·졸업대기(수료)가 심사 대상 */
 const gradOk=v=>/^(졸업|Y|O)$/.test(norm(v).toUpperCase());
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isNaN(n)?null:n};
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
@@ -796,7 +796,7 @@ async function handle(f){
     cur.hist.unshift({at:stamp(true),type:label,file:f.name,n:res.rows.length,q:res.bad,uid});
     let saved='';
     if(G.on){try{await putFile([...stagePartsOf(key()),label],`${stamp()}_${f.name}`,f,f.type||'application/octet-stream',false);saved=' 원본 파일을 드라이브에 보관했어요.'}catch(e){saved=' 원본 파일은 드라이브에 올리지 못했어요. '+driveErr(e).replace('저장하지 못했어요. ','')+'.'}}
-    m.textContent=`${label} ${res.rows.length.toLocaleString()}건을 인식했어요.`+(orphan?` 종합 데이터에 없는 학생 ${orphan.toLocaleString()}건은 빼고 담았어요.`:'')+(typ==='grad'?(()=>{const c=k=>cur.master.filter(s=>gradCat(s.id)===k).length;return` 졸업예정자 ${cur.master.length}명 중 졸업 ${tgt().length}명이 심사 대상이에요.`+(cur.master.length>tgt().length?` 판정보류 ${c('판정보류')}명·졸업대기(수료) ${c('졸업대기(수료)')}명·추가학기 이수대상 ${c('추가학기 이수대상')}명${c('결과 없음')?`·결과 없음 ${c('결과 없음')}명`:''}은 졸업예정자 목록의 졸업사정 결과 열에서 볼 수 있어요.`:'')})():'')+(res.excl?` 사범대학 외 학생 ${res.excl}명은 제외했어요.`:'')+(typ==='nt'?` ${res.ntStu}명의 무시험검정원서 수령일을 확인했고, 그중 ${res.ntSet}명을 새로 채우거나 바꿨어요.`+(res.ntRej?` 반려된 접수 ${res.ntRej}건은 수령으로 보지 않았어요.`:'')+(res.ntClr?` 접수가 모두 반려된 ${res.ntClr}명은 수령일을 지웠어요.`:'')+(HOW==='replace'?'':(res.ntClr?' 그 밖에':'')+' 이미 적혀 있던 수령일은 그대로 두었어요.'):'')+(res.bad?` 학번 형식이 맞지 않는 줄 ${res.bad}건은 읽지 않았어요.`:'')+saved;
+    m.textContent=`${label} ${res.rows.length.toLocaleString()}건을 인식했어요.`+(orphan?` 종합 데이터에 없는 학생 ${orphan.toLocaleString()}건은 빼고 담았어요.`:'')+(typ==='grad'?(()=>{const c=k=>cur.master.filter(s=>gradCat(s.id)===k).length;return` 졸업예정자 ${cur.master.length}명 중 ${tgt().length}명(졸업 ${c('졸업')}·판정보류 ${c('판정보류')}·졸업대기(수료) ${c('졸업대기(수료)')})이 심사 대상이에요.`+(c('추가학기 이수대상')+c('결과 없음')?` 추가학기 이수대상 ${c('추가학기 이수대상')}명${c('결과 없음')?`·결과 없음 ${c('결과 없음')}명`:''}은 제외했어요.`:'')})():'')+(res.excl?` 사범대학 외 학생 ${res.excl}명은 제외했어요.`:'')+(typ==='nt'?` ${res.ntStu}명의 무시험검정원서 수령일을 확인했고, 그중 ${res.ntSet}명을 새로 채우거나 바꿨어요.`+(res.ntRej?` 반려된 접수 ${res.ntRej}건은 수령으로 보지 않았어요.`:'')+(res.ntClr?` 접수가 모두 반려된 ${res.ntClr}명은 수령일을 지웠어요.`:'')+(HOW==='replace'?'':(res.ntClr?' 그 밖에':'')+' 이미 적혀 있던 수령일은 그대로 두었어요.'):'')+(res.bad?` 학번 형식이 맞지 않는 줄 ${res.bad}건은 읽지 않았어요.`:'')+saved;
     persistData();persistWork();
     render();
   }catch(e){m.className='msg err';m.textContent='파일을 읽지 못했어요. 엑셀(.xlsx) 파일인지 확인해 주세요.'}
@@ -1001,7 +1001,7 @@ const GRADS=['졸업','졸업 대기','결과 없음'];
 const GCAT=['졸업','판정보류','졸업대기(수료)','추가학기 이수대상','결과 없음'];
 const gradCat=id=>{if(!hasGrad())return'-';const v=cur.grad?.[id];if(v==null)return'결과 없음';if(gradOk(v))return'졸업';const n=norm(v);return /추가/.test(n)?'추가학기 이수대상':/보류/.test(n)?'판정보류':'졸업대기(수료)'};
 /* 심사 대상: 졸업사정 결과를 올렸으면 '졸업'인 학생만 */
-const tgt=()=>hasGrad()?cur.master.filter(s=>gradOk(cur.grad[s.id])):cur.master;
+const tgt=()=>hasGrad()?cur.master.filter(s=>!['추가학기 이수대상','결과 없음'].includes(gradCat(s.id))):cur.master;
 /* 조건별 조회 범위: FL.sc==='pre' 졸업예정자(종합 전체), 그 밖은 대상(졸업) */
 const isPre=()=>FL.sc==='pre';
 const base=()=>isPre()?cur.master:tgt();

@@ -647,20 +647,26 @@ async function gfetch(url,o={}){
 const driveErr=e=>e.message==='api-off'?'저장하지 못했어요. 구글 클라우드에서 Google Drive API 사용 설정이 필요해요':e.message==='scope'?'저장하지 못했어요. 로그인할 때 드라이브 권한이 체크되지 않았어요. 다시 로그인해 주세요':'저장하지 못했어요. 인터넷 연결을 확인하세요';
 const gjson=async(u,o)=>(await gfetch(u,o)).json();
 const qs=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+/* 드라이브 폴더·파일 ID는 이 컴퓨터에 기억해 두고 다음부터 찾는 과정을 건너뜀 (ID만 저장, 학생 정보 없음) */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+G.fc=LS.get('tqIds')||{};const saveIds=()=>LS.set('tqIds',G.fc);const fp={};
 async function folder(parts){let parent='root',path='';
   for(const n of parts){path+='/'+n;if(G.fc[path]){parent=G.fc[path];continue}
-    const q=encodeURIComponent(`name='${qs(n)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`+(parent==='root'?'':` and '${parent}' in parents`));
-    let id=(await gjson(`${API}/files?q=${q}&fields=files(id)&spaces=drive`)).files[0]?.id;
-    if(!id)id=(await gjson(`${API}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).id;
-    G.fc[path]=id;parent=id}
+    const pp=parent,pa=path;
+    fp[pa]=fp[pa]||(async()=>{const q=encodeURIComponent(`name='${qs(n)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`+(pp==='root'?'':` and '${pp}' in parents`));
+      let id=(await gjson(`${API}/files?q=${q}&fields=files(id)&spaces=drive`)).files[0]?.id;
+      if(!id)id=(await gjson(`${API}/files?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:n,mimeType:'application/vnd.google-apps.folder',parents:[pp]})})).id;
+      G.fc[pa]=id;saveIds();return id})().finally(()=>{delete fp[pa]});
+    parent=await fp[pa]}
   return parent}
-async function findFile(parent,name){const q=encodeURIComponent(`name='${qs(name)}' and '${parent}' in parents and trashed=false`);return (await gjson(`${API}/files?q=${q}&fields=files(id)&spaces=drive`)).files[0]?.id}
+async function findFile(parent,name){const ck='f:'+parent+'/'+name;if(G.fc[ck])return G.fc[ck];const q=encodeURIComponent(`name='${qs(name)}' and '${parent}' in parents and trashed=false`);const id=(await gjson(`${API}/files?q=${q}&fields=files(id)&spaces=drive`)).files[0]?.id;if(id){G.fc[ck]=id;saveIds()}return id}
 let lock=Promise.resolve();const serial=fn=>{const r=lock.then(fn,fn);lock=r.catch(()=>{});return r};
-const putFile=(...a)=>serial(()=>putFile0(...a));const getJSON=(...a)=>serial(()=>getJSON0(...a));
+const retry=fn=>async(...a)=>{try{return await fn(...a)}catch(e){if(/^drive 40[04]$/.test(e.message)){G.fc={};saveIds();return fn(...a)}throw e}};
+const putFile=(...a)=>serial(()=>retry(putFile0)(...a));const getJSON=(...a)=>retry(getJSON0)(...a);
 async function putFile0(parts,name,blob,mime,overwrite=true){const p=await folder(parts);const id=overwrite?await findFile(p,name):null;
   if(id){await gfetch(`${UP}/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':mime},body:blob});return}
   const fd=new FormData();fd.append('metadata',new Blob([JSON.stringify({name,parents:[p]})],{type:'application/json'}));fd.append('file',blob);
-  await gfetch(`${UP}/files?uploadType=multipart&fields=id`,{method:'POST',body:fd})}
+  const nid=(await (await gfetch(`${UP}/files?uploadType=multipart&fields=id`,{method:'POST',body:fd})).json()).id;if(overwrite&&nid){G.fc['f:'+p+'/'+name]=nid;saveIds()}}
 async function getJSON0(parts,name){const p=await folder(parts);const id=await findFile(p,name);if(!id)return null;return (await gfetch(`${API}/files/${id}?alt=media`)).json()}
 const stagePartsOf=k=>{const [y,s]=k.split('|');return[ROOT,`${y}년도`,s]};
 const J=o=>new Blob([JSON.stringify(o)],{type:'application/json'});
@@ -684,13 +690,14 @@ const snapUI=()=>{if(curKey)UIK[curKey]={mode,cond,typ,curId,fl:FL,sfl:SFL,q:$('
 const sgNeed=id=>{const y=year(id);return y<=2017?0:y<=2020?2:4};
 const sgNeedText=n=>n===0?'이수 의무 없음':`${n}회 이상`;
 const uiState=()=>{snapUI();return{yr:$('#yr').value,sem:$('#sem').value,per:UIK,mail:G.mailT}};
-async function loadKey(k){const st=ST[k]=ST[k]||blank();if(!G.on||st._loaded)return st;st._loaded=true;
-  try{const d=await getJSON([...stagePartsOf(k),'판정 결과·메모'],'작업데이터.json');
+async function loadKey(k){const st=ST[k]=ST[k]||blank();if(!G.on)return st;if(st._p)return st._p;
+  st._p=(async()=>{try{const P=[...stagePartsOf(k),'판정 결과·메모'];
+    const [d,w]=await Promise.all([getJSON(P,'작업데이터.json'),getJSON(P,'담당자입력.json')]);
     if(d){st.master=d.master||[];st.course=d.course||[];st.dual=new Set(d.dual||[]);st.grad=d.grad||{};st.ups=d.ups||{}}
-    const w=await getJSON([...stagePartsOf(k),'판정 결과·메모'],'담당자입력.json');
     if(w){st.sg=new Set(w.sg||[]);st.sgr=w.sgr||{};st.nt=w.nt||{};st.memos=w.memos||{};st.hist=w.hist||[];st.ok=w.ok||{}}}
-  catch(e){st._loaded=false;if(e.message!=='auth')say('드라이브에서 불러오지 못했어요')}
-  return st}
+  catch(e){st._p=null;if(e.message!=='auth')say('드라이브에서 불러오지 못했어요')}
+  return st})();
+  return st._p}
 const ST={};let cur=null,typ='master',cond='all',mode=1,curId=null;
 
 /* ---------- 차수 ---------- */
@@ -702,7 +709,7 @@ async function switchKey(){
   if(!/^\d{4}$/.test(y)){$('#yrErr').textContent='연도는 숫자 4자리로 입력하세요';subShow();return}
   $('#yrErr').textContent='';subShow();
   snapUI();
-  const k=key();curKey=k;
+  const k=key();curKey=k;if(G.on)LS.set('tqLast',{yr:y,sem:$('#sem').value});
   $('#path').textContent=pathParts().join(' / ');
   if(G.on){say('드라이브에서 불러오는 중…');cur=await loadKey(k);say('드라이브와 연결됨')}
   else{ST[k]=ST[k]||blank();cur=ST[k]}
@@ -1397,6 +1404,7 @@ $('#sgmRe').onclick=()=>{$('#sgm').hidden=true;sgrOpen(sgmId)};
 
 /* ---------- 이벤트 ---------- */
 $('#yr').value=String(new Date().getFullYear()+(new Date().getMonth()>=10?1:0));
+{const l=LS.get('tqLast');if(l&&/^\d{4}$/.test(l.yr)){$('#yr').value=l.yr;$('#sem').value=l.sem||'1학기'}}
 $('#yr').addEventListener('change',switchKey);$('#yr').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
 $('#sem').addEventListener('change',switchKey);
 $('#m1').onclick=()=>setMode(1);$('#m2').onclick=()=>setMode(2);$('#mSw').onclick=()=>setMode(mode===1?2:1);
@@ -1552,13 +1560,18 @@ async function useToken(tok,exp){
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
-  $('#gate').hidden=true;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on;
-  if(G.on){try{const ui=await getJSON([ROOT],'화면상태.json');
-      if(ui){if(ui.mail)G.mailT=ui.mail;if(/^\d{4}$/.test(ui.yr))$('#yr').value=ui.yr;$('#sem').value=ui.sem||'1학기';
-        Object.assign(UIK,ui.per||{});if(!ui.per&&ui.mode)UIK[key()]={mode:ui.mode,cond:ui.cond,curId:ui.curId,dept:ui.dept};
-        await switchKey();return}}catch(e){}}
-  else if(G.preview){$('#who').textContent='cert@example.ac.kr';$('#logout').hidden=false;$('#pvExt').hidden=false;$('#sample').hidden=true;await switchKey();sample();say('드라이브와 연결됨');return}
-  else demoSay();
+  const done=()=>{$('#gate').hidden=true;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
+  if(G.on){
+    /* 마지막 작업 차수를 먼저 띄우고, 화면 상태·작업 데이터를 동시에 불러온 뒤에 화면을 엶 */
+    gateMsg('마지막 작업을 불러오는 중…');$('#gIn').hidden=true;
+    const first=LS.get('tqLast')?loadKey(key()):null;
+    try{const ui=await getJSON([ROOT],'화면상태.json');
+      if(ui){if(ui.mail)G.mailT=ui.mail;Object.assign(UIK,ui.per||{});if(!ui.per&&ui.mode)UIK[key()]={mode:ui.mode,cond:ui.cond,curId:ui.curId,dept:ui.dept};
+        if(/^\d{4}$/.test(ui.yr)&&key()!==`${ui.yr}|${ui.sem||'1학기'}`){$('#yr').value=ui.yr;$('#sem').value=ui.sem||'1학기'}}}catch(e){}
+    if(first)await first;await switchKey();done();$('#gIn').hidden=false;return}
+  done();
+  if(G.preview){$('#who').textContent='cert@example.ac.kr';$('#logout').hidden=false;$('#pvExt').hidden=false;$('#sample').hidden=true;await switchKey();sample();say('드라이브와 연결됨');return}
+  demoSay();
   await switchKey()}
 async function login(){
   try{gateMsg('로그인 창에서 계정을 고르세요…');const r=await askToken();await useToken(r.access_token,Date.now()+(r.expires_in-60)*1000);await enter()}
@@ -1589,8 +1602,9 @@ $('#relog').onclick=async()=>{clearInterval(extTick);$('#ext').hidden=true;try{c
 $('#logout').onclick=()=>{try{google.accounts.oauth2.revoke(G.token)}catch(e){}try{sessionStorage.removeItem('gtok')}catch(e){}location.reload()};
 (async()=>{
   if(!CONFIG.CLIENT_ID||!(CONFIG.ALLOWED_EMAIL_HASH||CONFIG.ALLOWED_EMAIL)){gateMsg('아직 구글 연결 설정 전이에요. 설정을 마치면 로그인할 수 있어요.',true);$('#gIn').hidden=true;return}
-  try{await initGIS()}catch(e){gateMsg(inFrame?'이 미리보기 화면에서는 구글 로그인이 막혀 있어요.':'구글 로그인 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.',true);$('#gIn').hidden=true;return}
-  try{const s=JSON.parse(sessionStorage.getItem('gtok')||'null');if(s&&Date.now()<s.exp){await useToken(s.tok,s.exp);await enter();return}}catch(e){}
+  const gis=initGIS().then(()=>true,()=>false);
+  try{const s=JSON.parse(sessionStorage.getItem('gtok')||'null');if(s&&Date.now()<s.exp){gateMsg('마지막 작업을 불러오는 중…');$('#gIn').hidden=true;await useToken(s.tok,s.exp);await enter();return}}catch(e){$('#gIn').hidden=false;gateMsg('')}
+  if(!(await gis)){gateMsg(inFrame?'이 미리보기 화면에서는 구글 로그인이 막혀 있어요.':'구글 로그인 도구를 불러오지 못했어요. 인터넷 연결을 확인하세요.',true);$('#gIn').hidden=true}
 })();
 }
 </script>

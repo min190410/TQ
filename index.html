@@ -103,7 +103,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp th{background:#efefef;text-align:center;font-weight:700;font-size:12.5px}
 .rp .c{text-align:center}
 .rp td{text-align:center}
-.rp .x{text-align:center;background:linear-gradient(to top right,transparent calc(50% - .6px),#111 50%,transparent calc(50% + .6px))}
+.rp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .x{text-align:center;position:relative}
+.rp .x .dg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.rp .x .dg line{stroke:#111;stroke-width:1.2}
 .rp .top{display:flex;gap:10px;align-items:stretch}
 .rp .verdict{width:150px;flex:none;border:1px solid #111;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .rp .verdict b{font-size:30px;letter-spacing:.06em}
@@ -1067,7 +1070,7 @@ function render(){
 
 /* ---------- 리포트 ---------- */
 function report(r,withMemo){
-  const s=r.s,X=(p,t)=>p?`<td class="c">${t}</td>`:`<td class="x">${t}</td>`;
+  const s=r.s,X=(p,t)=>p?`<td class="c">${t}</td>`:`<td class="x">${t}<svg class="dg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0" vector-effect="non-scaling-stroke"/></svg></td>`;
   const gm=r.groups.find(g=>g.name==='전공기본이수과목'),ge=r.groups.find(g=>g.name==='교과교육과목');
   const sum=g=>g?`${g.cond.a?g.aOk+'개 영역, ':''}${g.cnt}과목, ${g.cr}학점`:'-';
   const need=g=>g?(g.cond.a?`${g.cond.a}개 영역, `:'')+`${g.cond.c}과목, ${g.cond.cr}학점 이상`:'기준표 없음';
@@ -1075,7 +1078,7 @@ function report(r,withMemo){
   const dA=r.dm.groups.find(g=>g.name==='전공기본이수과목'),dE=r.dm.groups.find(g=>g.name==='교과교육과목');
   /* 영역마다 기준표에 있는 이수 과목을 모두 보여 주고, 맨 아래에 위 종합 결과와 같은 과목 수·학점 합계를 둠 */
   const aRows=a=>{const seen=new Set();return a.avail.flatMap(x=>x.rows).filter(x=>!seen.has(x)&&seen.add(x))};
-  const area=g=>!g?'<p>해당 학과·학번의 기준표가 없어 판정하지 않았음.</p>':`<table><colgroup><col style="width:8%"><col style="width:28%"><col><col style="width:9%"><col style="width:13%"></colgroup><tr><th>영역</th><th>분야</th><th>인정 과목</th><th>학점</th><th>결과</th></tr>${g.areas.map(a=>{const rs=aRows(a);return`<tr><td class="c">${esc(a.n)}</td><td>${esc(a.name)}</td><td>${rs.length?rs.map(x=>esc(x.name)).join('<br>'):'<div class="c">-</div>'}</td><td class="c">${rs.length?rs.map(x=>x.cr).join('<br>'):'-'}</td>${X(!!a.pick,a.pick?'이수':'미이수')}</tr>`}).join('')}<tr><th colspan="2">합계</th><th>${g.cnt}과목</th><th>${g.cr}</th>${X(g.pass,g.pass?'충족':'미충족')}</tr></table>`;
+  const area=g=>!g?'<p>해당 학과·학번의 기준표가 없어 판정하지 않았음.</p>':`<table><colgroup><col style="width:8%"><col style="width:28%"><col><col style="width:9%"><col style="width:13%"></colgroup><tr><th>영역</th><th>분야</th><th>인정 과목</th><th>학점</th><th>결과</th></tr>${g.areas.map(a=>{const rs=aRows(a);return`<tr><td class="c">${esc(a.n)}</td><td>${esc(a.name)}</td><td>${rs.length?rs.map(x=>esc(x.name)).join(', '):'-'}</td><td class="c">${rs.length?rs.reduce((t,x)=>t+(+x.cr||0),0):'-'}</td>${X(!!a.pick,a.pick?'이수':'미이수')}</tr>`}).join('')}<tr><th colspan="2">합계</th><th>${g.cnt}과목</th><th>${g.cr}</th>${X(g.pass,g.pass?'충족':'미충족')}</tr></table>`;
   const all=[...r.lacks.map(l=>['부족',...l]),...r.checks.map(c=>['확인 필요',c[0]||'-',`${c[1]}${c[2]!==''?` (${c[2]}학점)`:''}`,'',c[3]])];
   const lackRows=r.lacks.map(l=>`<tr><td class="c">${esc(l[0])}</td><td>${esc(l[1])}: ${esc(l[2])}</td><td>${esc(l[3])}</td></tr>`);
   const chkRows=r.checks.map(c=>`<tr><td class="c">${esc(c[0]||'-')}</td><td>${esc(c[1])}${c[2]!==''?` (${esc(c[2])}학점)`:''}</td><td>${esc(c[3])}</td></tr>`);

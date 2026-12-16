@@ -170,6 +170,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .modal[hidden]{display:none}
 .mbox{background:var(--panel);border:1px solid var(--ink);width:100%;max-width:720px;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px}
 .mbox h2{font-size:16px;margin:0}
+.adr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.adr span{display:inline-flex;gap:4px;align-items:center}
+.adg{border:1px solid var(--line2);padding:10px 12px;margin:10px 0}
+.adt{width:100%;border-collapse:collapse}.adt th,.adt td{border:1px solid var(--line);padding:3px 4px;font-size:13px}.adt th{background:var(--soft);white-space:nowrap}.adt td.c{text-align:center}.adt input{height:30px;font-size:13px;padding:0 6px}.adt button{height:30px;padding:0 8px;font-size:13px}
 .mbox td.why{font-size:13px;color:var(--ink2)}
 .gate{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
 .gate[hidden]{display:none}
@@ -188,7 +191,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </div></div>
 <header>
   <div class="bar">
-    <div></div>
+    <div><button id="admBtn" hidden>기준표 관리</button></div>
     <h1 class="ttl"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
     <div class="hr"><div class="tg"><button id="m1" class="on">심사</button><button id="mSw" role="switch" aria-checked="false" aria-label="심사 / 결과 전환"><i></i></button><button id="m2">결과</button></div></div>
   </div>
@@ -294,6 +297,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <h2 id="extT" style="margin-bottom:8px">로그인 시간이 곧 끝나요</h2>
   <p id="extMsg" style="margin:0 0 14px;font-size:14px;color:var(--ink2)"></p>
   <div class="row" style="justify-content:flex-end"><button id="extLater">나중에</button><button class="pri" id="extGo">연장하기</button></div>
+</div></div>
+<div class="modal" id="adm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="admT" style="max-width:1240px;width:100%">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap"><h2 id="admT">기준표 관리</h2>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><span class="seg" id="admTabs"><button data-t="m">전공 기준표</button><button data-t="t">교직 기준</button></span>
+    <button id="admDl">엑셀 내려받기</button><button id="admUp">엑셀 올리기</button><input type="file" id="admF" accept=".xlsx,.xls" hidden><button class="pri" id="admSave">저장</button><button id="admX">닫기</button></div></div>
+  <div class="msg" id="admM" role="status"></div>
+  <div id="admBody"></div>
 </div></div>
 <div id="print"></div>
 
@@ -602,7 +612,7 @@ const TC={
  '교직소양':[['특수교육의이해'],['교직실무'],['학교폭력예방및학생의이해','학교폭력예방의이론과실제','학교폭력예방및대책'],['디지털교육']],
  '교육실습':[['학교현장실습','교육실습'],['교육봉사','교육봉사활동']]};
 const TR=[
- {f:0,t:2008,merged:true,th:{c:7,cr:14},pr:{cr:2,req:[0]},total:16},
+ {f:0,t:2008,merged:true,mx:[2],th:{c:7,cr:14},pr:{cr:2,req:[0]},total:16},
  {f:2009,t:2012,th:{c:7,cr:14},so:{c:2,cr:4,req:[0,1]},pr:{cr:4,req:[0,1]},total:22},
  {f:2013,t:2023,th:{c:6,cr:12},so:{c:3,cr:6,req:[0,1,2]},pr:{cr:4,req:[0,1]},total:22},
  {f:2024,t:9999,th:{c:6,cr:12},so:{c:4,cr:8,req:[0,1,2,3]},pr:{cr:4,req:[0,1]},total:24}];
@@ -845,7 +855,7 @@ const stamp=(h)=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return h?`${
 
 /* ---------- 판정 ---------- */
 /* 학과 이름 → 기준표 학과. 기준표 학과명·괄호 밖 이름·별칭이 같으면 같은 학과, 사범대 5개 학과는 '외국어교육학부(독일어교육전공)'처럼 써도 찾음 */
-const CDEPT=[...new Set(CRIT.map(c=>c.dept))].map(d=>({d,keys:[d,...(CRIT.find(c=>c.dept===d).al||[])].flatMap(x=>[norm(x),nd(x)])}));
+let CDEPT=[];function buildCD(){CDEPT=[...new Set(CRIT.map(c=>c.dept))].map(d=>({d,keys:[d,...(CRIT.find(c=>c.dept===d&&c.al)?.al||[])].flatMap(x=>[norm(x),nd(x)])}))}buildCD();
 /* '○○전공'으로 적혀 있으면 '○○학부'·'○○학과'·'○○과'로도 찾음 (예: 중국외교통상전공 → 중국외교통상학부) */
 const deptKey=d=>{const n=norm(d),m=nd(d);if(!n)return null;const cand=[n,m,...[n,m].flatMap(v=>/전공$/.test(v)?['학부','학과','과'].map(t=>v.replace(/전공$/,t)):[])];const hit=CDEPT.find(x=>cand.some(c=>x.keys.includes(c)))||CDEPT.find(x=>x.keys.some(k=>k.length>=5&&n.includes(k)));if(hit)return hit.d;return DEPTS.find(k=>n.includes(k.replace('과','')))||null};
 const year=id=>parseInt(String(id).slice(0,4),10);
@@ -890,7 +900,7 @@ function judgeGroup(g,vc,want,ex,y){
   return{name:g.name,cond:c,areas,cnt,cr,aOk,pass,counted,reqMiss,sp};
 }
 function judgeTeach(vc,y){
-  const R=TR.find(t=>y>=t.f&&y<=t.t)||TR[3];
+  const R=TR.find(t=>y>=t.f&&y<=t.t)||TR[TR.length-1];
   /* 'A(B)' 형태의 과목명은 A 또는 B가 기준표 과목명이면 같은 과목으로 봄 (예: 인간과교육(교육학개론), 학교현장실습(교육실습)) */
   const vm=new Map();for(const [k,all] of vc){const rs=all.filter(r=>kc(r.kind)==='t');if(!rs.length)continue;const m=k.match(/^(.+?)\((.+)\)$/);[k,...(m?[m[1],m[2]]:[])].forEach(v=>{if(!vm.has(v))vm.set(v,rs)})}
   const hit=(list)=>list.map(al=>{for(const n of al){const rs=vm.get(norm(n));if(rs)return rs[0]}return null});
@@ -898,7 +908,7 @@ function judgeTeach(vc,y){
   const sum=a=>a.filter(Boolean).reduce((s,r)=>s+r.cr,0),cn=a=>a.filter(Boolean).length;
   const rows=[];
   if(R.merged){
-    const mix=[...th,...so.filter((r,i)=>i!==2)];
+    const mix=[...th,...so.filter((r,i)=>!(R.mx||[2]).includes(i))];
     rows.push({name:'교직이론(교직소양 포함)',need:`${R.th.c}과목 ${R.th.cr}학점`,got:mix.filter(Boolean),c:cn(mix),cr:sum(mix),pass:cn(mix)>=R.th.c&&sum(mix)>=R.th.cr,miss:[]});
   }else{
     rows.push({name:'교직이론',need:`${R.th.c}과목 ${R.th.cr}학점`,got:th.filter(Boolean),c:cn(th),cr:sum(th),pass:cn(th)>=R.th.c&&sum(th)>=R.th.cr,miss:[]});
@@ -1566,15 +1576,15 @@ async function useToken(tok,exp){
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
-  const done=()=>{$('#gate').hidden=true;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
+  const done=()=>{$('#gate').hidden=true;$('#admBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
   if(G.on){
     /* 마지막 작업 차수를 먼저 띄우고, 화면 상태·작업 데이터를 동시에 불러온 뒤에 화면을 엶 */
     gateMsg('마지막 작업을 불러오는 중…');$('#gIn').hidden=true;
-    const first=LS.get('tqLast')?loadKey(key()):null;
+    const first=LS.get('tqLast')?loadKey(key()):null;const critP=loadCriteria();
     try{const ui=await getJSON([ROOT],'화면상태.json');
       if(ui){if(ui.mail)G.mailT=ui.mail;Object.assign(UIK,ui.per||{});if(!ui.per&&ui.mode)UIK[key()]={mode:ui.mode,cond:ui.cond,curId:ui.curId,dept:ui.dept};
         if(/^\d{4}$/.test(ui.yr)&&key()!==`${ui.yr}|${ui.sem||'1학기'}`){$('#yr').value=ui.yr;$('#sem').value=ui.sem||'1학기'}}}catch(e){}
-    if(first)await first;await switchKey();done();$('#gIn').hidden=false;return}
+    await critP;if(first)await first;await switchKey();done();$('#gIn').hidden=false;return}
   done();
   if(G.preview){$('#who').textContent='cert@example.ac.kr';$('#logout').hidden=false;$('#pvExt').hidden=false;$('#sample').hidden=true;await switchKey();sample();say('드라이브와 연결됨');return}
   demoSay();
@@ -1605,6 +1615,222 @@ $('#gDemo').onclick=()=>{G.on=false;G.preview=false;$('#who').textContent='';ent
 $('#gPrev').onclick=()=>{G.on=false;G.preview=true;enter()};
 $('#relog').onclick=async()=>{clearInterval(extTick);$('#ext').hidden=true;try{const r=await askToken();await useToken(r.access_token,Date.now()+(r.expires_in-60)*1000);
   for(const d of [...G.dirty]){const [kind,k]=d.split('@');await flush(kind,k)}if(!G.dirty.size)say('다시 연결됐어요')}catch(e){say('다시 로그인하지 못했어요')}};
+/* ---------- 기준표 관리 (전공 기준표 · 교직 기준) ----------
+   드라이브 '교원자격증 심사/설정/기준표.json'에 저장하고, 로그인하면 이 파일을 먼저 읽어 판정에 씀.
+   파일이 없으면 코드에 들어 있는 기본 기준표를 씀. 저장할 때마다 이전 기준표를 같은 폴더에 백업함 */
+const CFG=()=>[ROOT,'설정'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+function applyCriteria(o){
+  if(Array.isArray(o.crit)&&o.crit.length)CRIT.splice(0,CRIT.length,...clone(o.crit));
+  if(o.tc&&o.tc['교직이론']){for(const k of Object.keys(TC))delete TC[k];Object.assign(TC,clone(o.tc))}
+  if(Array.isArray(o.tr)&&o.tr.length)TR.splice(0,TR.length,...clone(o.tr));
+  buildCD();for(const st of Object.values(ST))if(st.cache)st.cache.clear()}
+async function loadCriteria(){if(!G.on)return;try{const o=await getJSON(CFG(),'기준표.json');if(o)applyCriteria(o)}catch(e){}}
+
+const bandLabel=(f,t)=>f<=0&&t>=9999?'모든 학번':f<=0?`${t}학번까지`:t>=9999?`${f}학번부터`:`${f}학번~${t}학번`;
+const condText=c=>(c.a?`${c.a}개 영역에서 각 1과목 이상, 총 ${c.c}과목/${c.cr}학점 이상`:`${c.c}과목 ${c.cr}학점 이상`)+(c.req&&c.req.length?` (단, ${c.req.join('·')}영역은 반드시 이수)`:'');
+const LET=i=>String.fromCharCode(65+i%26)+(i>=26?Math.floor(i/26):'');
+const nums=v=>String(v??'').split(/[,\s·]+/).map(x=>parseInt(x,10)).filter(n=>n>0);
+
+/* 기준표 한 구간 ↔ 화면에서 고치기 쉬운 줄 목록 */
+function toFlat(band){const pm={};let k=0;
+  return band.groups.map(g=>({name:g.name,a:g.cond.a||'',c:g.cond.c,cr:g.cond.cr,req:(g.cond.req||[]).join(', '),t:g.cond.t,
+    tAuto:false,rows:g.areas.flatMap(a=>a.c.map(c=>{const ns=alts(c[0]);let grp='';if(c[2]){if(!(c[2] in pm))pm[c[2]]=LET(k++);grp=pm[c[2]]}
+      return{n:a.n,an:a.name,name:ns[0],alt:ns.slice(1).join(', '),grp,maxY:c[3]?.maxY||'',sp:!!c[3]?.sp}}))}))}
+function fromFlat(flat,dept,label){
+  return flat.map(g=>{const cond={c:+g.c||0,cr:+g.cr||0};if(+g.a)cond.a=+g.a;const req=nums(g.req);if(req.length)cond.req=req;
+    cond.t=g.t&&g.tAuto===false?g.t:condText(cond);
+    const areas=[];for(const r of g.rows){if(!String(r.name).trim())continue;const n=+r.n||0;let a=areas.find(x=>x.n===n);if(!a){a={n,name:String(r.an||'').trim(),c:[]};areas.push(a)}else if(!a.name&&r.an)a.name=String(r.an).trim();
+      const ex={};if(+r.maxY)ex.maxY=+r.maxY;if(r.sp)ex.sp=1;
+      const nm=[String(r.name).trim(),...String(r.alt||'').split(',').map(x=>x.trim()).filter(Boolean)].join('|');
+      a.c.push([nm,'',String(r.grp||'').trim()?`${dept}|${label}|${g.name}|${String(r.grp).trim()}`:null,Object.keys(ex).length?ex:null])}
+    areas.sort((x,y)=>x.n-y.n);return{name:String(g.name).trim(),cond,areas}})}
+
+/* ---- 전공 기준표 엑셀: 올려 주신 '_작업중_교과목' 양식과 같은 모양(학과별 탭, 칸 병합) ---- */
+const XH=['학과','학번','구분','연번','영역명','교과목명','교과목 이수 조건','영역별 이수 조건'];
+function critToWb(crit){const wb=XLSX.utils.book_new();const depts=[...new Set(crit.map(c=>c.dept))];
+  for(const d of depts){const aoa=[XH],M=[];const mg=(c,r0,r1)=>{if(r1>r0)M.push({s:{r:r0,c},e:{r:r1,c}})};const d0=1;
+    for(const b of crit.filter(c=>c.dept===d)){const b0=aoa.length;
+      for(const g of b.groups){const g0=aoa.length;
+        for(const a of g.areas){const a0=aoa.length;const done=new Set();
+          for(const c of a.c){if(c[2]&&done.has(c[2]))continue;
+            const set=c[2]?a.c.filter(x=>x[2]===c[2]):[c];if(c[2])done.add(c[2]);
+            const notes=[];if(c[2])notes.push(`${set.length}과목 모두 이수해야 영역 인정`);
+            const ex=c[3]||{};if(ex.maxY)notes.push(`${ex.maxY}학번 이전 입학자만 인정`);if(ex.sp)notes.push('특기자에 한함');
+            set.forEach(x=>{const ns=alts(x[0]);ns.slice(1).forEach(v=>notes.push(`-${ns[0]}와 ${v}는 동일 교과목임`))});
+            const r0=aoa.length;set.forEach(x=>alts(x[0]).forEach(v=>aoa.push(['','','','','',v,'',''])));
+            aoa[r0][6]=notes.join('\n');mg(6,r0,aoa.length-1)}
+          if(aoa.length===a0)aoa.push(['','','','','','','','']);
+          aoa[a0][3]=a.n;aoa[a0][4]=a.name;mg(3,a0,aoa.length-1);mg(4,a0,aoa.length-1)}
+        if(aoa.length===g0)aoa.push(['','','','','','','','']);
+        aoa[g0][2]=g.name;aoa[g0][7]=g.cond.t||condText(g.cond);mg(2,g0,aoa.length-1);mg(7,g0,aoa.length-1)}
+      aoa[b0][1]=b.label;mg(1,b0,aoa.length-1)}
+    aoa[d0][0]=d;mg(0,d0,aoa.length-1);
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!merges']=M;ws['!cols']=[{wch:16},{wch:16},{wch:16},{wch:5},{wch:30},{wch:30},{wch:34},{wch:30}];
+    XLSX.utils.book_append_sheet(wb,ws,d.replace(/[\\/?*[\]:]/g,'').slice(0,31))}
+  return wb}
+function parseBand(lbl){const l=String(lbl).replace(/\s/g,'');if(/모든/.test(l))return[0,9999];let m=l.match(/(\d{4})(?:학번)?~(\d{4})/);if(m)return[+m[1],+m[2]];
+  m=l.match(/(\d{4})학번(부터|~|이후)/);if(m)return[+m[1],9999];m=l.match(/(\d{4})(?:학번)?(까지|이전)/);if(m)return[0,+m[1]];return null}
+function parseCond(t){const s=String(t);let c=null,m=s.match(/(\d+)\s*개\s*영역.*?총\s*(\d+)\s*과목\s*\/?\s*(\d+)\s*학점/);
+  if(m)c={a:+m[1],c:+m[2],cr:+m[3]};else{m=s.match(/(\d+)\s*과목\s*\/?\s*(\d+)\s*학점/);if(m)c={c:+m[1],cr:+m[2]}}
+  if(!c)return null;m=s.match(/단,\s*([\d·,\s]+)\s*영역/);if(m){const r=nums(m[1]);if(r.length)c.req=r}c.t=s.trim();return c}
+function wbToCrit(wb){const out=[],errs=[];
+  for(const sn of wb.SheetNames){const ws=wb.Sheets[sn];const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});if(!rows.length)continue;
+    const h=rows[0].map(x=>norm(x));if(!h.includes(norm('교과목명'))||!h.includes(norm('연번'))){errs.push(`'${sn}' 탭: 제목 줄이 기준표 양식이 아니에요`);continue}
+    const gm={};for(const m of ws['!merges']||[])if(m.s.c===6&&m.e.c===6)for(let r=m.s.r;r<=m.e.r;r++)gm[r]=[m.s.r,m.e.r];
+    let dept='',band=null,grp=null,area=null;const bands=[];
+    rows.forEach((r,i)=>{if(i===0)return;const [A,B,C,D,E,F]=r.map(x=>String(x??'').trim());
+      if(A)dept=A;
+      if(B){const fy=parseBand(B);if(!fy){errs.push(`'${sn}' ${i+1}행: 학번 '${B}'를 읽지 못했어요`);band=null;return}band={dept,label:B,f:fy[0],t:fy[1],groups:[],_rows:[]};bands.push(band)}
+      if(!band)return;
+      if(C){const cd=parseCond(r[7]);if(!cd){errs.push(`'${sn}' ${i+1}행: 영역별 이수 조건 '${String(r[7]).slice(0,30)}'을 읽지 못했어요`);grp=null;return}grp={name:C,cond:cd,areas:[]};band.groups.push(grp)}
+      if(!grp)return;
+      if(D!==''){area={n:+D||0,name:E,c:[],rows:[]};grp.areas.push(area)}
+      if(!area||!F)return;const g=gm[i]||[i,i];area.rows.push({i,name:F,g,note:String(rows[g[0]][6]??'')})});
+    let pid=0;
+    for(const b of bands){for(const g of b.groups)for(const a of g.areas){const done=new Set();
+      for(const x of a.rows){const key=x.g.join('-');if(done.has(key))continue;
+        const mem=a.rows.filter(y=>y.g.join('-')===key);const note=x.note;const ex={};
+        let m=note.match(/(\d{4})학번\s*이전\s*입학자만/);if(m)ex.maxY=+m[1];if(/특기자/.test(note))ex.sp=1;
+        const subs=[...note.matchAll(/-\s*(\S+?)(?:와|과|는)\s+(\S+?)(?:와|과|는)\s*동일/g)].map(m=>[m[2],m[1]]);
+        const multi=mem.length>1&&/모두/.test(note)&&!/한\s*과목만/.test(note);
+        if(!multi&&!subs.length){a.c.push([x.name,'',null,Object.keys(ex).length?ex:null]);continue}
+        done.add(key);const slots=new Map();
+        for(const y of mem){let k=y.name;for(let t=0;t<2;t++)for(const [b_,a_] of subs)k=k.split(b_).join(a_);if(!slots.has(k))slots.set(k,[]);slots.get(k).push(y.name)}
+        const p=multi?`${b.dept}|${b.label}|${g.name}|${++pid}`:null;
+        for(const [k,ns] of slots){const list=[...new Set([...(ns.includes(k)?[k]:[]),...ns])];a.c.push([list.join('|'),'',p,Object.keys(ex).length?ex:null])}}
+      delete a.rows}
+      delete b._rows;out.push(b)}}
+  return{crit:out,errs}}
+
+/* ---- 교직 기준 엑셀: '교직 과목'·'교직 학번별 기준' 두 탭 ---- */
+const TAREA=['교직이론','교직소양','교육실습'];
+const TRH=['시작 학번','끝 학번','교직이론 과목 수','교직이론 학점','교직소양을 교직이론에 합산(O)','합산 때 뺄 교직소양 번호','교직소양 과목 수','교직소양 학점','교직소양 필수 번호','교육실습 학점','교육실습 필수 번호','교직 총 학점'];
+function teachToWb(tc,tr){const wb=XLSX.utils.book_new();
+  const a=[['영역','번호','교과목명','같은 과목으로 인정하는 이름']];TAREA.forEach(k=>(tc[k]||[]).forEach((al,i)=>a.push([k,i+1,al[0],al.slice(1).join(', ')])));
+  const w1=XLSX.utils.aoa_to_sheet(a);w1['!cols']=[{wch:12},{wch:6},{wch:30},{wch:50}];XLSX.utils.book_append_sheet(wb,w1,'교직 과목');
+  const b=[TRH];tr.forEach(r=>b.push([r.f||'',r.t>=9999?'':r.t,r.th.c,r.th.cr,r.merged?'O':'',r.merged?(r.mx||[2]).map(i=>i+1).join(', '):'',r.so?r.so.c:'',r.so?r.so.cr:'',r.so?r.so.req.map(i=>i+1).join(', '):'',r.pr.cr,r.pr.req.map(i=>i+1).join(', '),r.total]));
+  const w2=XLSX.utils.aoa_to_sheet(b);w2['!cols']=TRH.map(()=>({wch:14}));XLSX.utils.book_append_sheet(wb,w2,'교직 학번별 기준');return wb}
+function rowToTR(r){const n=v=>parseInt(String(v??'').trim(),10);const f=n(r[0])||0,t=n(r[1])||9999,merged=/^o$/i.test(String(r[4]).trim());
+  const o={f,t,th:{c:n(r[2])||0,cr:n(r[3])||0},pr:{cr:n(r[9])||0,req:nums(r[10]).map(i=>i-1)},total:n(r[11])||0};
+  if(merged){o.merged=true;o.mx=nums(r[5]).map(i=>i-1)}else o.so={c:n(r[6])||0,cr:n(r[7])||0,req:nums(r[8]).map(i=>i-1)};return o}
+function wbToTeach(wb){const errs=[];const s1=wb.Sheets['교직 과목'],s2=wb.Sheets['교직 학번별 기준'];if(!s1||!s2)return{errs:['교직 기준 엑셀에는 \'교직 과목\', \'교직 학번별 기준\' 탭이 있어야 해요']};
+  const tc={};TAREA.forEach(k=>tc[k]=[]);
+  XLSX.utils.sheet_to_json(s1,{header:1,defval:'',raw:false}).slice(1).forEach((r,i)=>{const k=String(r[0]).trim(),nm=String(r[2]).trim();if(!k&&!nm)return;
+    if(!tc[k]){errs.push(`교직 과목 ${i+2}행: 영역 '${k}'는 교직이론·교직소양·교육실습 중 하나여야 해요`);return}if(!nm)return;
+    tc[k].push([nm,...String(r[3]).split(',').map(x=>x.trim()).filter(Boolean)])});
+  const tr=XLSX.utils.sheet_to_json(s2,{header:1,defval:'',raw:false}).slice(1).filter(r=>r.some(v=>String(v).trim())).map(rowToTR);
+  return{tc,tr,errs:errs.concat(checkTeach(tc,tr))}}
+function checkTeach(tc,tr){const e=[];TAREA.forEach(k=>{if((tc[k]||[]).some(al=>!String(al[0]||'').trim()))e.push(`${k}: 교과목명이 빈 줄이 있어요`)});if(!tr.length)e.push('학번별 기준이 하나도 없어요');
+  tr.forEach((r,i)=>{const L=`${bandLabel(r.f,r.t)}`;if(r.f>r.t)e.push(`${L}: 시작 학번이 끝 학번보다 커요`);
+    const bad=(list,k)=>list.filter(j=>j<0||j>=(tc[k]||[]).length).map(j=>j+1);
+    const b1=bad(r.pr.req,'교육실습');if(b1.length)e.push(`${L}: 교육실습 필수 번호 ${b1.join(', ')}에 해당하는 과목이 없어요`);
+    if(r.so){const b2=bad(r.so.req,'교직소양');if(b2.length)e.push(`${L}: 교직소양 필수 번호 ${b2.join(', ')}에 해당하는 과목이 없어요`)}});
+  const s=[...tr].sort((a,b)=>a.f-b.f);for(let i=1;i<s.length;i++)if(s[i].f<=s[i-1].t)e.push(`${bandLabel(s[i-1].f,s[i-1].t)}와 ${bandLabel(s[i].f,s[i].t)}의 학번이 겹쳐요`);
+  return e}
+function checkCrit(crit){const e=[];const by={};crit.forEach(b=>(by[b.dept]=by[b.dept]||[]).push(b));
+  for(const [d,bs] of Object.entries(by)){const s=[...bs].sort((a,b)=>a.f-b.f);for(let i=1;i<s.length;i++)if(s[i].f<=s[i-1].t)e.push(`${d}: ${s[i-1].label}와 ${s[i].label}의 학번이 겹쳐요`);
+    for(const b of bs){if(!b.groups.length)e.push(`${d} ${b.label}: 구분(전공기본이수과목 등)이 없어요`);
+      for(const g of b.groups){if(!g.name)e.push(`${d} ${b.label}: 구분 이름이 비어 있어요`);if(!g.cond.c&&!g.cond.cr)e.push(`${d} ${b.label} ${g.name}: 과목 수·학점 기준이 없어요`);
+        if(!g.areas.length)e.push(`${d} ${b.label} ${g.name}: 과목이 없어요`)}}}
+  return e}
+
+/* ---- 화면 ---- */
+const AD={tab:'m',crit:null,tc:null,tr:null,dept:null,bi:0,flat:null,dirty:false};
+function admOpen(){AD.crit=clone(CRIT);AD.tc=clone(TC);AD.tr=clone(TR);AD.dirty=false;AD.dept=AD.dept&&AD.crit.some(c=>c.dept===AD.dept)?AD.dept:AD.crit[0]?.dept||null;AD.bi=0;
+  $('#admM').textContent=G.on?'':'둘러보기 모드라 고친 기준표는 이 화면에서만 쓰이고 드라이브에 저장되지 않아요.';$('#adm').hidden=false;admRender()}
+function admBands(){return AD.crit.map((b,i)=>[b,i]).filter(([b])=>b.dept===AD.dept).sort((x,y)=>x[0].f-y[0].f)}
+function admSync(){const bs=admBands();const cur=bs[AD.bi];if(!cur||!AD.flat)return;const b=cur[0];b.groups=fromFlat(AD.flat,b.dept,b.label);AD.dirty=true}
+const ai=(attr,v,w,ph='')=>`<input ${attr} value="${esc(v)}" style="width:${w}" placeholder="${esc(ph)}">`;
+function admRender(){
+  $('#admTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===AD.tab));
+  const box=$('#admBody');
+  if(AD.tab==='m'){
+    const depts=[...new Set(AD.crit.map(c=>c.dept))];const bs=admBands();if(AD.bi>=bs.length)AD.bi=0;const b=bs[AD.bi]?.[0];
+    AD.flat=b?toFlat(b):null;const al=(AD.crit.find(c=>c.dept===AD.dept)?.al||[]).join(', ');
+    let h=`<div class="adr"><b>학과</b><select id="adDept">${depts.map(d=>`<option${d===AD.dept?' selected':''}>${esc(d)}</option>`).join('')}</select><button data-a="dAdd">학과 추가</button><button data-a="dDel"${AD.dept?'':' disabled'}>학과 삭제</button>
+      <b style="margin-left:12px">같은 학과로 볼 이름</b>${ai('data-al',al,'300px','예: FATI전공, 프랑스·EU전공')}</div>
+      <div class="adr"><b>학번</b><select id="adBand">${bs.map(([x],i)=>`<option value="${i}"${i===AD.bi?' selected':''}>${esc(x.label)}</option>`).join('')}</select><button data-a="bAdd"${AD.dept?'':' disabled'}>학번 구간 추가</button><button data-a="bDel"${b?'':' disabled'}>구간 삭제</button>
+      ${b?`<span style="margin-left:12px">시작 ${ai('data-bf',b.f||'','70px','처음')} ~ 끝 ${ai('data-bt',b.t>=9999?'':b.t,'70px','이후 전체')}</span>`:''}</div>`;
+    if(b){AD.flat.forEach((g,gi)=>{h+=`<div class="adg"><div class="adr"><b>구분</b>${ai(`data-g="${gi}" data-k="name"`,g.name,'190px')}
+        <span>영역 수 ${ai(`data-g="${gi}" data-k="a"`,g.a,'44px','-')}</span><span>과목 수 ${ai(`data-g="${gi}" data-k="c"`,g.c,'44px')}</span><span>학점 ${ai(`data-g="${gi}" data-k="cr"`,g.cr,'44px')}</span><span>반드시 이수할 영역 ${ai(`data-g="${gi}" data-k="req"`,g.req,'90px','예: 5, 6')}</span>
+        <button data-a="gDel" data-g="${gi}" style="margin-left:auto">구분 삭제</button></div>
+        <div class="scroll"><table class="adt"><thead><tr><th style="width:56px">영역</th><th>영역명</th><th>교과목명</th><th style="width:70px">묶음</th><th>같은 과목으로 볼 이름</th><th style="width:96px">이 학번까지만</th><th style="width:60px">특기자</th><th style="width:52px"></th></tr></thead><tbody>
+        ${g.rows.map((r,ri)=>`<tr><td>${ai(`data-g="${gi}" data-r="${ri}" data-k="n"`,r.n,'100%')}</td><td>${ai(`data-g="${gi}" data-r="${ri}" data-k="an"`,r.an,'100%')}</td><td>${ai(`data-g="${gi}" data-r="${ri}" data-k="name"`,r.name,'100%')}</td>
+          <td>${ai(`data-g="${gi}" data-r="${ri}" data-k="grp"`,r.grp,'100%')}</td><td>${ai(`data-g="${gi}" data-r="${ri}" data-k="alt"`,r.alt,'100%')}</td><td>${ai(`data-g="${gi}" data-r="${ri}" data-k="maxY"`,r.maxY,'100%')}</td>
+          <td class="c"><input type="checkbox" data-g="${gi}" data-r="${ri}" data-k="sp"${r.sp?' checked':''} aria-label="특기자에 한함"></td><td class="c"><button data-a="rDel" data-g="${gi}" data-r="${ri}" aria-label="이 과목 삭제">삭제</button></td></tr>`).join('')}
+        </tbody></table></div><div class="adr"><button data-a="rAdd" data-g="${gi}">과목 추가</button></div></div>`});
+      h+=`<div class="adr"><button data-a="gAdd">구분 추가</button><span class="hint">묶음에 같은 글자를 적은 과목은 모두 들어야 영역을 인정해요.</span></div>`}
+    box.innerHTML=h}
+  else{
+    let h='';TAREA.forEach(k=>{h+=`<div class="adg"><div class="adr"><b>${k}</b></div><div class="scroll"><table class="adt"><thead><tr><th style="width:56px">번호</th><th>교과목명</th><th>같은 과목으로 볼 이름</th><th style="width:52px"></th></tr></thead><tbody>
+      ${(AD.tc[k]||[]).map((al,i)=>`<tr><td class="c">${i+1}</td><td>${ai(`data-tk="${k}" data-i="${i}" data-k="n"`,al[0],'100%')}</td><td>${ai(`data-tk="${k}" data-i="${i}" data-k="alt"`,al.slice(1).join(', '),'100%')}</td><td class="c"><button data-a="tDel" data-tk="${k}" data-i="${i}">삭제</button></td></tr>`).join('')}
+      </tbody></table></div><div class="adr"><button data-a="tAdd" data-tk="${k}">과목 추가</button></div></div>`});
+    h+=`<div class="adg"><div class="adr"><b>학번별 기준</b><span class="hint">필수·제외 번호는 위 표의 번호를 쉼표로 적어요.</span></div><div class="scroll"><table class="adt"><thead><tr>${TRH.map(x=>`<th>${esc(x)}</th>`).join('')}<th></th></tr></thead><tbody>
+      ${AD.tr.map((r,i)=>{const v=[r.f||'',r.t>=9999?'':r.t,r.th.c,r.th.cr,'',r.merged?(r.mx||[2]).map(x=>x+1).join(', '):'',r.so?.c??'',r.so?.cr??'',r.so?r.so.req.map(x=>x+1).join(', '):'',r.pr.cr,r.pr.req.map(x=>x+1).join(', '),r.total];
+        return`<tr>${v.map((x,j)=>j===4?`<td class="c"><input type="checkbox" data-tr="${i}" data-j="4"${r.merged?' checked':''} aria-label="교직소양을 교직이론에 합산"></td>`:`<td>${(r.merged&&j>=6&&j<=8)||(!r.merged&&j===5)?'<span class="hint">-</span>':ai(`data-tr="${i}" data-j="${j}"`,x,'100%',j===0?'처음':j===1?'이후 전체':'')}</td>`).join('')}<td class="c"><button data-a="trDel" data-i="${i}">삭제</button></td></tr>`}).join('')}
+      </tbody></table></div><div class="adr"><button data-a="trAdd">학번 구간 추가</button></div></div>`;
+    box.innerHTML=h}
+}
+function trFromRow(i){const r=AD.tr[i];const tds=[...$('#admBody').querySelectorAll(`[data-tr="${i}"]`)];const v=Array(12).fill('');
+  v[4]=r.merged?'O':'';v[5]=r.merged?(r.mx||[2]).map(x=>x+1).join(','):'';if(r.so){v[6]=r.so.c;v[7]=r.so.cr;v[8]=r.so.req.map(x=>x+1).join(',')}
+  [v[0],v[1],v[2],v[3],v[9],v[10],v[11]]=[r.f||'',r.t>=9999?'':r.t,r.th.c,r.th.cr,r.pr.cr,r.pr.req.map(x=>x+1).join(','),r.total];
+  tds.forEach(el=>{const j=+el.dataset.j;v[j]=el.type==='checkbox'?(el.checked?'O':''):el.value});
+  const o=rowToTR(v);if(o.merged&&!o.mx.length&&!r.merged)o.mx=[2];if(!o.merged&&!r.so&&r.merged)o.so={c:0,cr:0,req:[]};AD.tr[i]=o}
+$('#admBody').addEventListener('change',e=>{const el=e.target;const d=el.dataset;AD.dirty=true;
+  if(el.id==='adDept'){AD.dept=el.value;AD.bi=0;admRender();return}
+  if(el.id==='adBand'){AD.bi=+el.value;admRender();return}
+  if('al' in d){const v=el.value.split(',').map(x=>x.trim()).filter(Boolean);AD.crit.filter(c=>c.dept===AD.dept).forEach(c=>{if(v.length)c.al=v;else delete c.al});return}
+  if('bf' in d||'bt' in d){const b=admBands()[AD.bi]?.[0];if(!b)return;if('bf' in d)b.f=parseInt(el.value,10)||0;else b.t=parseInt(el.value,10)||9999;b.label=bandLabel(b.f,b.t);admSync();admRender();return}
+  if('g' in d&&AD.flat){const g=AD.flat[+d.g];if('r' in d){g.rows[+d.r][d.k]=el.type==='checkbox'?el.checked:el.value}else{g[d.k]=el.value;if(['a','c','cr','req'].includes(d.k))g.tAuto=true}admSync();return}
+  if('tk' in d){const l=AD.tc[d.tk][+d.i];if(d.k==='n')l[0]=el.value.trim();else l.splice(1,l.length-1,...el.value.split(',').map(x=>x.trim()).filter(Boolean));return}
+  if('tr' in d){trFromRow(+d.tr);if(+d.j===4)admRender();return}});
+$('#admBody').addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(!el)return;const d=el.dataset;const a=d.a;AD.dirty=true;
+  if(a==='dAdd'){const n=prompt('추가할 학과 이름');if(!n||!n.trim())return;const nm=n.trim();if(!AD.crit.some(c=>c.dept===nm))AD.crit.push({dept:nm,label:'모든 학번',f:0,t:9999,groups:[{name:'전공기본이수과목',cond:{c:0,cr:0,t:''},areas:[]}]});AD.dept=nm;AD.bi=0}
+  else if(a==='dDel'){if(!confirm(`${AD.dept}의 기준표를 모두 지울까요? 저장해야 실제로 반영돼요.`))return;AD.crit=AD.crit.filter(c=>c.dept!==AD.dept);AD.dept=AD.crit[0]?.dept||null;AD.bi=0}
+  else if(a==='bAdd'){const bs=admBands();const last=bs[bs.length-1]?.[0];const f=last&&last.t<9999?last.t+1:new Date().getFullYear();
+    const src=last?clone(last.groups):[{name:'전공기본이수과목',cond:{c:0,cr:0,t:''},areas:[]}];const al=last?.al;
+    if(last&&last.t>=9999)last.t=f-1,last.label=bandLabel(last.f,last.t);
+    const nb={dept:AD.dept,label:bandLabel(f,9999),f,t:9999,groups:src};if(al)nb.al=al;AD.crit.push(nb);AD.bi=admBands().length-1}
+  else if(a==='bDel'){const cur=admBands()[AD.bi];if(!cur||!confirm(`${cur[0].label} 구간을 지울까요?`))return;AD.crit.splice(cur[1],1);AD.bi=0}
+  else if(a==='gAdd'){AD.flat.push({name:'교과교육과목',a:'',c:'',cr:'',req:'',rows:[]});admSync()}
+  else if(a==='gDel'){if(!confirm('이 구분을 지울까요?'))return;AD.flat.splice(+d.g,1);admSync()}
+  else if(a==='rAdd'){const g=AD.flat[+d.g];const l=g.rows[g.rows.length-1];g.rows.push({n:l?l.n:1,an:l?l.an:'',name:'',alt:'',grp:'',maxY:'',sp:false});admSync();admRender();
+    const ins=$('#admBody').querySelectorAll(`[data-g="${d.g}"][data-k="name"]`);ins[ins.length-1]?.focus();return}
+  else if(a==='rDel'){AD.flat[+d.g].rows.splice(+d.r,1);admSync()}
+  else if(a==='tAdd'){AD.tc[d.tk].push(['']);admRender();const ins=$('#admBody').querySelectorAll(`[data-tk="${d.tk}"][data-k="n"]`);ins[ins.length-1]?.focus();return}
+  else if(a==='tDel'){if(!confirm('이 과목을 지울까요? 아래 학번별 기준의 번호가 하나씩 당겨지니 함께 확인하세요.'))return;AD.tc[d.tk].splice(+d.i,1)}
+  else if(a==='trAdd'){const l=AD.tr[AD.tr.length-1];const f=l&&l.t<9999?l.t+1:new Date().getFullYear();if(l&&l.t>=9999)l.t=f-1;AD.tr.push(l?{...clone(l),f,t:9999}:{f,t:9999,th:{c:0,cr:0},so:{c:0,cr:0,req:[]},pr:{cr:0,req:[]},total:0})}
+  else if(a==='trDel'){if(!confirm('이 학번 구간을 지울까요?'))return;AD.tr.splice(+d.i,1)}
+  admRender()});
+$('#admTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;AD.tab=b.dataset.t;admRender()});
+function admClose(){if(AD.dirty&&!confirm('저장하지 않은 수정 내용이 있어요. 닫을까요?'))return;$('#adm').hidden=true}
+$('#admX').onclick=admClose;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#adm').hidden)admClose()});
+function dl(wb,name){const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});const blob=new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();return'내려받았어요.'}catch(e){return'내려받지 못했어요.'}}
+$('#admDl').onclick=()=>{$('#admM').textContent=AD.tab==='m'?dl(critToWb(AD.crit),`${stamp()}_전공_교과목_기준표.xlsx`):dl(teachToWb(AD.tc,AD.tr),`${stamp()}_교직_기준.xlsx`)};
+$('#admUp').onclick=()=>$('#admF').click();
+$('#admF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    if(wb.SheetNames.includes('교직 과목')){const r=wbToTeach(wb);if(r.errs.length){$('#admM').textContent='반영하지 않았어요. '+r.errs.slice(0,3).join(' / ');return}
+      AD.tc=r.tc;AD.tr=r.tr;AD.tab='t';AD.dirty=true;admRender();$('#admM').textContent='교직 기준을 엑셀 내용으로 바꿨어요. 확인한 뒤 저장을 눌러 주세요.';return}
+    const r=wbToCrit(wb);if(!r.crit.length){$('#admM').textContent='읽을 수 있는 기준표가 없어요. '+r.errs.slice(0,3).join(' / ');return}
+    let n=0;for(const nb of r.crit){const old=AD.crit.find(c=>c.dept===nb.dept&&c.al);if(old&&!nb.al)nb.al=old.al;
+      const before=AD.crit.length;AD.crit=AD.crit.filter(c=>!(c.dept===nb.dept&&!(c.t<nb.f||c.f>nb.t)));n+=before-AD.crit.length;AD.crit.push(nb)}
+    const ds=[...new Set(r.crit.map(c=>c.dept))];AD.tab='m';AD.dept=ds[0];AD.bi=0;AD.dirty=true;admRender();
+    $('#admM').textContent=`${ds.length}개 학과, ${r.crit.length}개 학번 구간을 엑셀 내용으로 바꿨어요${n?` (기존 구간 ${n}개 대체)`:''}. 확인한 뒤 저장을 눌러 주세요.`+(r.errs.length?' 읽지 못한 부분: '+r.errs.slice(0,3).join(' / '):'')}
+  catch(err){$('#admM').textContent='엑셀 파일을 읽지 못했어요.'}};
+$('#admSave').onclick=async()=>{const errs=[...checkCrit(AD.crit),...checkTeach(AD.tc,AD.tr)];
+  if(errs.length){$('#admM').textContent='저장하지 않았어요. '+errs.slice(0,4).join(' / ')+(errs.length>4?` 외 ${errs.length-4}건`:'');return}
+  const o={v:1,at:new Date().toISOString(),by:G.email||'',crit:AD.crit,tc:AD.tc,tr:AD.tr};
+  if(G.on){try{$('#admSave').disabled=true;$('#admM').textContent='드라이브에 저장 중…';
+      const prev=await getJSON(CFG(),'기준표.json');await putFile(CFG(),`기준표_이전_${stamp()}.json`,J(prev||{v:1,crit:CRIT,tc:TC,tr:TR}),'application/json',false);
+      await putFile(CFG(),'기준표.json',J(o),'application/json')}
+    catch(e){$('#admM').textContent=driveErr(e);return}finally{$('#admSave').disabled=false}}
+  applyCriteria(o);AD.dirty=false;render();renderList();if(mode===2&&curId)showStudent(curId,true);
+  $('#admM').textContent=G.on?`저장했어요 ${stamp(true).split('. ').pop()}. 판정에 바로 반영됐어요.`:'이 화면에 반영했어요 (둘러보기라 드라이브에는 저장되지 않아요).'};
+$('#admBtn').onclick=admOpen;
+
 $('#logout').onclick=()=>{try{google.accounts.oauth2.revoke(G.token)}catch(e){}try{sessionStorage.removeItem('gtok')}catch(e){}location.reload()};
 (async()=>{
   if(!CONFIG.CLIENT_ID||!(CONFIG.ALLOWED_EMAIL_HASH||CONFIG.ALLOWED_EMAIL)){gateMsg('아직 구글 연결 설정 전이에요. 설정을 마치면 로그인할 수 있어요.',true);$('#gIn').hidden=true;return}

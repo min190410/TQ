@@ -108,6 +108,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp th,.rp td{border:1px solid #111;padding:5px 7px;color:#111;vertical-align:middle;line-height:1.45;word-break:keep-all}
 .rp th{background:#efefef;text-align:center;font-weight:700;font-size:12.5px}
 .rp .c{text-align:center}
+.rp .hl{padding:0 3px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .hl-ok{background:linear-gradient(transparent 45%,#c9f0d6 45%)}
+.rp .hl-no{background:linear-gradient(transparent 45%,#ffd3cc 45%)}
 .rp td.nw{white-space:nowrap;letter-spacing:-.02em}
 .rp .jok,.rp .jno{position:relative;font-weight:600}
 .rp .jok{color:#0b8a43}.rp .jno{color:#d0341c}
@@ -1221,7 +1224,8 @@ function report(r,withMemo){
   /* 표 제목 옆 괄호: 영역 수는 기준에 영역 조건이 없어도 함께 씀 */
   /* CPR 이수 내역: 종합 데이터 CPR 칸의 날짜(2025/12/23,2026/04/28)를 '2회(2025. 12. 23, 2026. 04. 28)'로 */
   const cprTxt=(s,n)=>{const ds=String(s.cprRaw||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean).map(x=>{const d=dualDate(x);return d?d.split('/').join('. '):x});return ds.length&&!/^\d+(\.0+)?$/.test(String(s.cprRaw).trim())?`${n}회(${ds.join(', ')})`:`${n}회`};
-  const hs=g=>g?` (${g.aOk}개 영역, ${g.cnt}과목, ${g.cr}학점)`:'';
+  const HL=(p,t)=>` <span class="hl ${p?'hl-ok':'hl-no'}">(${t})</span>`;
+  const hs=g=>g?HL(g.pass,`${g.aOk}개 영역, ${g.cnt}과목, ${g.cr}학점`):'';
   /* 종합 결과 표 맨 왼쪽에 연번 */
   const NUM=h=>{let i=0;return h.replace('<colgroup>','<colgroup><col style="width:7%">').replace('<tr><th>구분</th>','<tr><th>연번</th><th>구분</th>').replace(/<tr><td class="c">/g,()=>`<tr><td class="c">${++i}</td><td class="c">`)};
   const tSum=`${r.teach.aOk}개 영역, ${r.teach.cnt}과목, ${r.teach.tot}학점`,tNeed=`${r.teach.rows.length}개 영역, ${r.teach.needC}과목, ${r.teach.need}학점 이상`;
@@ -1262,7 +1266,7 @@ function report(r,withMemo){
   ${showE(ge)?`</div><div class="sec"><h4>${N()}. 교과교육과목${hs(ge)}</h4>${area(ge)}`:''}
   ${r.dm.on?`</div><div class="sec pb"><h4>${N()}. 이중전공(${esc((noDual(s)?'-':s.dual||'-'))}) 전공기본이수과목${hs(dA)}</h4>${area(dA)}
   ${dE||!r.dm.cr?`</div><div class="sec"><h4>${N()}. 이중전공(${esc((noDual(s)?'-':s.dual||'-'))}) 교과교육과목${hs(dE)}</h4>${area(dE)}`:''}`:''}
-  </div><div class="sec"><h4>${N()}. 교직과목 (${tSum})</h4>
+  </div><div class="sec"><h4>${N()}. 교직과목${HL(r.teach.pass,tSum)}</h4>
   <table><colgroup><col style="width:15%"><col style="width:24%"><col><col style="width:9%"><col style="width:13%"></colgroup><tr><th>영역</th><th>필수 과목</th><th>이수 과목</th><th>학점</th><th>결과</th></tr>
    ${r.teach.rows.map(x=>`<tr><td class="c">${x.name}</td><td>${x.req&&x.req.length?x.req.map(n=>esc(n)+((x.miss||[]).includes(n)?' (미이수)':'')).join(', '):'-'}</td><td>${esc(x.got.map(g=>g.name).join(', ')||'-')}</td><td class="c">${x.cr}</td>${XP(x.pass,x.pass?'이수':'미이수')}</tr>`).join('')}
    <tr><th colspan="2">합계</th><th>${r.teach.cnt}과목</th><th>${r.teach.tot}</th>${TOT(r.teach.pass)}</tr></table>

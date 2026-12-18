@@ -108,7 +108,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp th,.rp td{border:1px solid #111;padding:5px 7px;color:#111;vertical-align:middle;line-height:1.45;word-break:keep-all}
 .rp th{background:#efefef;text-align:center;font-weight:700;font-size:12.5px}
 .rp .c{text-align:center}
-.rp th.tok{font-weight:800;outline:2.5px solid #111;outline-offset:-2px}
+.rp th.tok{font-weight:800;position:relative}
+.rp th.tok::after{content:'';position:absolute;left:-1px;top:-1px;right:-1px;bottom:-1px;border:2.5px solid #111;pointer-events:none}
 .rp td{text-align:center}
 .rp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rp .x{text-align:center;position:relative}
@@ -985,16 +986,16 @@ function judgeTeach(vc,y){
   const rows=[];
   if(R.merged){
     const mix=[...th,...so.filter((r,i)=>!(R.mx||[2]).includes(i))];
-    rows.push({name:'교직이론(교직소양 포함)',need:`${R.th.c}과목 ${R.th.cr}학점`,got:mix.filter(Boolean),c:cn(mix),cr:sum(mix),pass:cn(mix)>=R.th.c&&sum(mix)>=R.th.cr,miss:[]});
+    rows.push({name:'교직이론(교직소양 포함)',need:`${R.th.c}과목 ${R.th.cr}학점`,nc:R.th.c,got:mix.filter(Boolean),c:cn(mix),cr:sum(mix),pass:cn(mix)>=R.th.c&&sum(mix)>=R.th.cr,miss:[]});
   }else{
-    rows.push({name:'교직이론',need:`${R.th.c}과목 ${R.th.cr}학점`,got:th.filter(Boolean),c:cn(th),cr:sum(th),pass:cn(th)>=R.th.c&&sum(th)>=R.th.cr,miss:[]});
+    rows.push({name:'교직이론',need:`${R.th.c}과목 ${R.th.cr}학점`,nc:R.th.c,got:th.filter(Boolean),c:cn(th),cr:sum(th),pass:cn(th)>=R.th.c&&sum(th)>=R.th.cr,miss:[]});
     const sm=R.so.req.filter(i=>!so[i]).map(i=>TC['교직소양'][i][0]);
-    rows.push({name:'교직소양',need:`${R.so.c}과목 ${R.so.cr}학점`,got:so.filter(Boolean),c:cn(so),cr:sum(so),pass:cn(so)>=R.so.c&&sum(so)>=R.so.cr&&!sm.length,miss:sm});
+    rows.push({name:'교직소양',need:`${R.so.c}과목 ${R.so.cr}학점`,nc:R.so.c,got:so.filter(Boolean),c:cn(so),cr:sum(so),pass:cn(so)>=R.so.c&&sum(so)>=R.so.cr&&!sm.length,miss:sm});
   }
   const pm=R.pr.req.filter(i=>!pr[i]).map(i=>TC['교육실습'][i][0]);
-  rows.push({name:'교육실습',need:`${R.pr.cr}학점`,got:pr.filter(Boolean),c:cn(pr),cr:sum(pr),pass:sum(pr)>=R.pr.cr&&!pm.length,miss:pm});
+  const pc=prC(R);rows.push({name:'교육실습',need:`${pc}과목 ${R.pr.cr}학점`,nc:pc,got:pr.filter(Boolean),c:cn(pr),cr:sum(pr),pass:cn(pr)>=pc&&sum(pr)>=R.pr.cr&&!pm.length,miss:pm});
   const tot=rows.reduce((s,r)=>s+r.cr,0);
-  return{rows,tot,need:R.total,pass:rows.every(r=>r.pass)&&tot>=R.total};
+  return{rows,tot,need:R.total,needC:rows.reduce((t,r)=>t+(r.nc||0),0),cnt:rows.reduce((t,r)=>t+r.c,0),aOk:rows.filter(r=>r.pass).length,pass:rows.every(r=>r.pass)&&tot>=R.total};
 }
 function judge(s){
   if(cur.cache.has(s.id))return cur.cache.get(s.id);
@@ -1184,6 +1185,7 @@ function report(r,withMemo){
   /* 표 맨 아래 합계 줄의 판정 칸: 충족이면 굵은 글씨·굵은 테두리 */
   const TOT=p=>p?`<th class="tok">충족</th>`:X(false,'미충족');
   const hs=g=>g?` (${sum(g)})`:'';
+  const tSum=`${r.teach.aOk}개 영역, ${r.teach.cnt}과목, ${r.teach.tot}학점`,tNeed=`${r.teach.rows.length}개 영역, ${r.teach.needC}과목, ${r.teach.need}학점 이상`;
   const need=g=>g?(g.cond.a?`${g.cond.a}개 영역, `:'')+`${g.cond.c}과목, ${g.cond.cr}학점 이상`:'기준표 없음';
   let sn=0;const N=()=>++sn;
   /* 기준표에 교과교육과목이 없는 학과(비사범대)는 교과교육 칸·표를 싣지 않음 */
@@ -1211,7 +1213,7 @@ function report(r,withMemo){
    ${showE(ge)?`<tr><td class="c">교과교육과목</td><td>${need(ge)}</td><td>${sum(ge)}</td>${X(ge&&ge.pass,ge&&ge.pass?'충족':'미충족')}</tr>`:''}
    ${r.dm.on?`<tr><td class="c">이중전공 전공기본이수과목</td><td>${need(dA)}</td><td>${sum(dA)}</td>${X(dA&&dA.pass,dA&&dA.pass?'충족':'미충족')}</tr>
    ${dE||!r.dm.cr?`<tr><td class="c">이중전공 교과교육과목</td><td>${need(dE)}</td><td>${sum(dE)}</td>${X(dE&&dE.pass,dE&&dE.pass?'충족':'미충족')}</tr>`:''}`:''}
-   <tr><td class="c">교직과목</td><td>${r.teach.need}학점 이상 (영역별 기준 충족)</td><td>${r.teach.tot}학점</td>${X(r.teach.pass,r.teach.pass?'충족':'미충족')}</tr>
+   <tr><td class="c">교직과목</td><td>${tNeed}</td><td>${tSum}</td>${X(r.teach.pass,r.teach.pass?'충족':'미충족')}</tr>
    <tr><td class="c">성적 기준</td><td>${esc(r.grade.need)}</td><td>${esc(r.grade.got)}</td>${X(r.grade.pass,r.grade.pass?'충족':'미충족')}</tr>
    <tr><td class="c">인적성 검사</td><td>${r.apt.need?`적격 ${r.apt.need}회 이상`:'판정하지 않음'}</td><td>${r.apt.got}회</td>${X(r.apt.pass,r.apt.pass?'충족':'미충족')}</tr>
    <tr><td class="c">응급처치·CPR</td><td>${r.cpr.need?`${r.cpr.need}회 이수`:'판정하지 않음'}</td><td>${r.cpr.got}회</td>${X(r.cpr.pass,r.cpr.pass?'충족':'미충족')}</tr>
@@ -1221,10 +1223,10 @@ function report(r,withMemo){
   ${showE(ge)?`</div><div class="sec"><h4>${N()}. 교과교육과목${hs(ge)}</h4>${area(ge)}`:''}
   ${r.dm.on?`</div><div class="sec pb"><h4>${N()}. 이중전공(${esc((noDual(s)?'-':s.dual||'-'))}) 전공기본이수과목${hs(dA)}</h4>${area(dA)}
   ${dE||!r.dm.cr?`</div><div class="sec"><h4>${N()}. 이중전공(${esc((noDual(s)?'-':s.dual||'-'))}) 교과교육과목${hs(dE)}</h4>${area(dE)}`:''}`:''}
-  </div><div class="sec"><h4>${N()}. 교직과목 (${r.teach.tot}학점)</h4>
+  </div><div class="sec"><h4>${N()}. 교직과목 (${tSum})</h4>
   <table><colgroup><col style="width:16%"><col style="width:15%"><col><col style="width:14%"><col style="width:11%"></colgroup><tr><th>영역</th><th>기준</th><th>이수 과목</th><th>이수</th><th>결과</th></tr>
    ${r.teach.rows.map(x=>`<tr><td class="c">${x.name}</td><td class="c">${x.need}</td><td>${esc(x.got.map(g=>g.name).join(', ')||'-')}</td><td class="c">${x.c}과목 ${x.cr}학점</td>${X(x.pass,x.pass?'이수':'미이수')}</tr>`).join('')}
-   <tr><th>소계</th><th>${r.teach.need}학점</th><th>-</th><th>${r.teach.tot}학점</th>${TOT(r.teach.pass)}</tr></table>
+   <tr><th>소계</th><th>${r.teach.rows.length}개 영역<br>${r.teach.needC}과목 ${r.teach.need}학점</th><th>-</th><th>${r.teach.cnt}과목 ${r.teach.tot}학점</th>${TOT(r.teach.pass)}</tr></table>
   </div><div class="sec"><h4>${N()}. 부족 및 확인 필요 사항</h4>${sec5}
   </div></div>`;
 }
@@ -1813,14 +1815,16 @@ function wbToCrit(wb){const out=[],errs=[];
 
 /* ---- 교직 기준 엑셀: '교직 과목'·'교직 학번별 기준' 두 탭 ---- */
 const TAREA=['교직이론','교직소양','교육실습'];
-const TRH=['시작 학번','끝 학번','교직이론 과목 수','교직이론 학점','교직소양을 교직이론에 합산(O)','합산 때 뺄 교직소양 번호','교직소양 과목 수','교직소양 학점','교직소양 필수 번호','교육실습 학점','교육실습 필수 번호','교직 총 학점'];
+const TRH=['시작 학번','끝 학번','교직이론 과목 수','교직이론 학점','교직소양을 교직이론에 합산(O)','합산 때 뺄 교직소양 번호','교직소양 과목 수','교직소양 학점','교직소양 필수 번호','교육실습 학점','교육실습 필수 번호','교직 총 학점','교육실습 과목 수'];
 function teachToWb(tc,tr){const wb=XLSX.utils.book_new();
   const a=[['영역','번호','교과목명','같은 과목으로 인정하는 이름']];TAREA.forEach(k=>(tc[k]||[]).forEach((al,i)=>a.push([k,i+1,al[0],al.slice(1).join(', ')])));
   const w1=XLSX.utils.aoa_to_sheet(a);w1['!cols']=[{wch:12},{wch:6},{wch:30},{wch:50}];XLSX.utils.book_append_sheet(wb,w1,'교직 과목');
-  const b=[TRH];tr.forEach(r=>b.push([r.f||'',r.t>=9999?'':r.t,r.th.c,r.th.cr,r.merged?'O':'',r.merged?(r.mx||[2]).map(i=>i+1).join(', '):'',r.so?r.so.c:'',r.so?r.so.cr:'',r.so?r.so.req.map(i=>i+1).join(', '):'',r.pr.cr,r.pr.req.map(i=>i+1).join(', '),r.total]));
+  const b=[TRH];tr.forEach(r=>b.push([r.f||'',r.t>=9999?'':r.t,r.th.c,r.th.cr,r.merged?'O':'',r.merged?(r.mx||[2]).map(i=>i+1).join(', '):'',r.so?r.so.c:'',r.so?r.so.cr:'',r.so?r.so.req.map(i=>i+1).join(', '):'',r.pr.cr,r.pr.req.map(i=>i+1).join(', '),r.total,prC(r)]));
   const w2=XLSX.utils.aoa_to_sheet(b);w2['!cols']=TRH.map(()=>({wch:14}));XLSX.utils.book_append_sheet(wb,w2,'교직 학번별 기준');return wb}
+/* 교육실습 과목 수 기준: 따로 정하지 않았으면 필수 과목 수 */
+const prC=R=>R.pr.c!=null?R.pr.c:(R.pr.req||[]).length;
 function rowToTR(r){const n=v=>parseInt(String(v??'').trim(),10);const f=n(r[0])||0,t=n(r[1])||9999,merged=/^o$/i.test(String(r[4]).trim());
-  const o={f,t,th:{c:n(r[2])||0,cr:n(r[3])||0},pr:{cr:n(r[9])||0,req:nums(r[10]).map(i=>i-1)},total:n(r[11])||0};
+  const o={f,t,th:{c:n(r[2])||0,cr:n(r[3])||0},pr:{cr:n(r[9])||0,req:nums(r[10]).map(i=>i-1)},total:n(r[11])||0};if(String(r[12]??'').trim()!=='')o.pr.c=n(r[12])||0;
   if(merged){o.merged=true;o.mx=nums(r[5]).map(i=>i-1)}else o.so={c:n(r[6])||0,cr:n(r[7])||0,req:nums(r[8]).map(i=>i-1)};return o}
 function wbToTeach(wb){const errs=[];const s1=wb.Sheets['교직 과목'],s2=wb.Sheets['교직 학번별 기준'];if(!s1||!s2)return{errs:['교직 기준 엑셀에는 \'교직 과목\', \'교직 학번별 기준\' 탭이 있어야 해요']};
   const tc={};TAREA.forEach(k=>tc[k]=[]);
@@ -1927,11 +1931,11 @@ function admRender0(){
       if(E)h+=`<tr><td class="c">${iv(`data-e="tf" data-i="${i}" style="width:64px"`,r.f||'','처음')} ~ ${iv(`data-e="tt" data-i="${i}" style="width:64px"`,r.t>=9999?'':r.t,'이후')}</td>
         <td class="c">${iv(`data-e="thc" data-i="${i}" style="width:48px"`,r.th.c)}과목 ${iv(`data-e="thcr" data-i="${i}" style="width:48px"`,r.th.cr)}학점 이상</td>
         <td class="c"><label class="ck1"><input type="checkbox" data-e="tm" data-i="${i}"${r.merged?' checked':''}> 교직이론에 합산</label>${r.merged?`<div class="hint">합산에서 뺄 과목</div>${chk('교직소양',r.mx||[],'tmx',i)}`:`<div>${iv(`data-e="soc" data-i="${i}" style="width:48px"`,r.so.c)}과목 ${iv(`data-e="socr" data-i="${i}" style="width:48px"`,r.so.cr)}학점 이상</div><div class="hint">필수</div>${chk('교직소양',r.so.req,'sor',i)}`}</td>
-        <td class="c">${iv(`data-e="prcr" data-i="${i}" style="width:48px"`,r.pr.cr)}학점<div class="hint">필수</div>${chk('교육실습',r.pr.req,'prr',i)}</td>
+        <td class="c">${iv(`data-e="prc" data-i="${i}" style="width:48px"`,prC(r))}과목 ${iv(`data-e="prcr" data-i="${i}" style="width:48px"`,r.pr.cr)}학점<div class="hint">필수</div>${chk('교육실습',r.pr.req,'prr',i)}</td>
         <td class="c">${iv(`data-e="tot" data-i="${i}" style="width:56px"`,r.total)}학점 이상</td><td class="c"><button class="x" data-a="trDel" data-i="${i}" aria-label="삭제">×</button></td></tr>`;
       else{const req=l=>l.length?`<br>(${l.map(circ).join(', ')} 필수 이수)`:'';
         h+=`<tr><td class="c">${esc(bandLabel(r.f,r.t))}</td>`+(r.merged?`<td class="c" colspan="2">${r.th.c}과목 ${r.th.cr}학점 이상<br>(교직소양 과목 교직이론으로 인정)${(r.mx||[]).length?`<br>※ 단, ${(r.mx||[]).map(j=>esc(L('교직소양')[j]?.[0]||circ(j))).join(', ')} 과목은 교직이론으로 인정 불가`:''}</td>`
-          :`<td class="c">${r.th.c}과목 ${r.th.cr}학점 이상</td><td class="c">${r.so.c}과목 ${r.so.cr}학점 이상${req(r.so.req)}</td>`)+`<td class="c">${r.pr.cr}학점${req(r.pr.req)}</td><td class="c"><b>${r.total}학점 이상</b></td></tr>`}});
+          :`<td class="c">${r.th.c}과목 ${r.th.cr}학점 이상</td><td class="c">${r.so.c}과목 ${r.so.cr}학점 이상${req(r.so.req)}</td>`)+`<td class="c">${prC(r)}과목 ${r.pr.cr}학점${req(r.pr.req)}</td><td class="c"><b>${r.total}학점 이상</b></td></tr>`}});
     if(E)h+=`<tr><td colspan="6"><button class="lnk" data-a="trAdd">+ 학번 구간 추가</button></td></tr>`;
     h+=`</tbody></table></div>`}
   h+=`</div></div>`;$('#admBody').innerHTML=h}
@@ -1960,7 +1964,7 @@ $('#admBody').addEventListener('change',e=>{const el=e.target,d=el.dataset,k=d.e
     if(k==='tf')r.f=toInt(v)||0;else if(k==='tt')r.t=toInt(v)||9999;else if(k==='thc')r.th.c=toInt(v)||0;else if(k==='thcr')r.th.cr=toInt(v)||0;
     else if(k==='tm'){if(v){r.merged=true;r.mx=r.mx||[];delete r.so}else{delete r.merged;delete r.mx;r.so={c:0,cr:0,req:[]}}re=true}
     else if(k==='tmx')r.mx=tog(r.mx||[],+d.j,v);else if(k==='soc')r.so.c=toInt(v)||0;else if(k==='socr')r.so.cr=toInt(v)||0;else if(k==='sor')r.so.req=tog(r.so.req,+d.j,v);
-    else if(k==='prcr')r.pr.cr=toInt(v)||0;else if(k==='prr')r.pr.req=tog(r.pr.req,+d.j,v);else if(k==='tot')r.total=toInt(v)||0}
+    else if(k==='prcr')r.pr.cr=toInt(v)||0;else if(k==='prc')r.pr.c=toInt(v)||0;else if(k==='prr')r.pr.req=tog(r.pr.req,+d.j,v);else if(k==='tot')r.total=toInt(v)||0}
   if(re)admRender()});
 $('#admBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();e.target.blur()}});
 $('#admBody').addEventListener('click',e=>{const el=e.target.closest('button[data-a]');if(!el)return;const d=el.dataset,a=d.a;

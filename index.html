@@ -839,7 +839,9 @@ function mergeDual(t,rows){const n={},d={};rows.forEach(r=>{n[r.id]=(n[r.id]||0)
    사범대학 외 학생은 명단에 두 번 있을 때만(1전공·이중전공 둘 다 교직) */
 const isSabeom=s=>/사범/.test(s.college||'')||DEPTS.includes(deptKey(s.dept));
 const dualCnt=id=>cur.dual.has(id)?(cur.dualN?.[id]||1):0;
-const needDual=s=>{const n=dualCnt(s.id);return isSabeom(s)?n>=1:n>=2};
+/* 이중전공 칸이 '* * *'처럼 별표만 있으면 이중전공이 없는 학생: 복수교직 명단에 있어도 이중전공 교과목은 보지 않음 */
+const noDual=s=>/^[\s*＊]+$/.test(String(s.dual||''))&&/[*＊]/.test(String(s.dual||''));
+const needDual=s=>{if(noDual(s))return false;const n=dualCnt(s.id);return isSabeom(s)?n>=1:n>=2};
 /* 리포트용 선발일: 명단 날짜 중 빠른 날이 1전공, 늦은 날이 이중전공.
    사범대학 학생은 1전공이 원래 교직이라 명단 날짜는 이중전공 선발일 */
 const selDates=s=>{const d=(cur.dualD?.[s.id]||[]).slice().sort();if(!d.length)return{major:'',dual:''};
@@ -1112,7 +1114,7 @@ function renderList(){
   const rs=rowsNow(),fb=k=>`<button class="flt ${FL[k]||(k==='yr'&&FL.sort)?'on':''}" data-f="${k}" aria-label="필터">▼</button>`;
   const gC=true,nC=8;
   L.innerHTML=`<div class="scroll"><table class="lst"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col><col style="width:8%"><col style="width:9%"></colgroup><thead><tr><th>학번${fb('yr')}</th><th>성명</th><th>학과${fb('dept')}</th><th>이중전공</th>${gC?`<th>판정결과${fb('gc')}</th>`:''}<th>이수 현황${cond==='all'?fb('st'):''}</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
-    return`<tr><td><button class="idl" data-id="${esc(r.s.id)}">${esc(r.s.id)}</button></td><td>${esc(r.s.name)}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.dual||'-')}</td>${gC?`<td>${esc(gradTxt(r.s.id))}</td>`:''}<td>${cond==='sg'||cond==='nt'?a:esc(a)}</td><td>${b}</td><td class="n">${cks(r).length?`<button class="qbtn" data-q="${esc(r.s.id)}">${cks(r).length}건</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="${nC}" class="empty">${cond==='dmajor'&&!cur.dual.size?'복수교직 대상 학생이 없어요.':'조건에 맞는 학생이 없어요.'}</td></tr>`}</tbody></table></div>`;
+    return`<tr><td><button class="idl" data-id="${esc(r.s.id)}">${esc(r.s.id)}</button></td><td>${esc(r.s.name)}</td><td>${esc(r.s.dept)}</td><td>${esc((noDual(r.s)?'-':r.s.dual||'-'))}</td>${gC?`<td>${esc(gradTxt(r.s.id))}</td>`:''}<td>${cond==='sg'||cond==='nt'?a:esc(a)}</td><td>${b}</td><td class="n">${cks(r).length?`<button class="qbtn" data-q="${esc(r.s.id)}">${cks(r).length}건</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="${nC}" class="empty">${cond==='dmajor'&&!cur.dual.size?'복수교직 대상 학생이 없어요.':'조건에 맞는 학생이 없어요.'}</td></tr>`}</tbody></table></div>`;
 }
 /* 엑셀식 열 필터: c=조건별 조회 목록, s=학생 명단 */
 const uniq=a=>[...new Set(a)].sort((x,y)=>x.localeCompare(y,'ko'));
@@ -1175,8 +1177,8 @@ function report(r,withMemo){
   return`<div class="rp"><h3>교원자격증 취득 요건 확인 결과</h3>
   <div class="top"><table style="flex:1"><colgroup><col style="width:16%"><col><col style="width:16%"><col></colgroup>
    <tr><th>학번</th><td>${esc(s.id)}</td><th>성명</th><td>${esc(s.name)}</td></tr>
-   <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>이중전공</th><td>${esc(s.dual||'-')}</td></tr>
-   <tr><th>복수교직</th><td>${r.dual?esc(selTxt(s.dual||'-',selDates(s).dual)):'해당 없음'}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
+   <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>이중전공</th><td>${esc((noDual(s)?'-':s.dual||'-'))}</td></tr>
+   <tr><th>복수교직</th><td>${r.dual?esc(selTxt((noDual(s)?'-':s.dual||'-'),selDates(s).dual)):noDual(s)&&dualCnt(s.id)?'해당 없음 (이중전공 포기)':'해당 없음'}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
    <div class="verdict"><span>종합 판정</span><b>${r.all?'충족':'미충족'}</b></div></div>
   <div class="sec"><h4>${N()}. 종합 결과</h4>
   <table class="sum"><colgroup><col style="width:27%"><col><col><col style="width:11%"></colgroup><tr><th>구분</th><th>기준</th><th>이수</th><th>판정</th></tr>
@@ -1192,8 +1194,8 @@ function report(r,withMemo){
    <tr><td class="c">무시험검정원서</td><td>${r.nt.off?'판정하지 않음':'원서 수령'}</td><td>${r.nt.pass?'수령 '+fd(r.nt.date):'미수령'}</td>${X(r.nt.pass,r.nt.pass?'접수':'미접수')}</tr>${(r.ex||[]).map(x=>`<tr><td class="c">${esc(x.name)}</td><td>${esc(x.needText)}</td><td>${esc(x.got)}</td>${X(x.pass,x.pass?'충족':'미충족')}</tr>`).join('')}</table>
   </div><div class="sec"><h4>${N()}. 전공기본이수과목</h4>${area(gm)}
   ${showE(ge)?`</div><div class="sec"><h4>${N()}. 교과교육과목</h4>${area(ge)}`:''}
-  ${r.dm.on?`</div><div class="sec pb"><h4>${N()}. 이중전공(${esc(s.dual||'-')}) 전공기본이수과목</h4>${area(dA)}
-  ${dE||!r.dm.cr?`</div><div class="sec"><h4>${N()}. 이중전공(${esc(s.dual||'-')}) 교과교육과목</h4>${area(dE)}`:''}`:''}
+  ${r.dm.on?`</div><div class="sec pb"><h4>${N()}. 이중전공(${esc((noDual(s)?'-':s.dual||'-'))}) 전공기본이수과목</h4>${area(dA)}
+  ${dE||!r.dm.cr?`</div><div class="sec"><h4>${N()}. 이중전공(${esc((noDual(s)?'-':s.dual||'-'))}) 교과교육과목</h4>${area(dE)}`:''}`:''}
   </div><div class="sec"><h4>${N()}. 교직과목</h4>
   <table><colgroup><col style="width:16%"><col style="width:15%"><col><col style="width:14%"><col style="width:11%"></colgroup><tr><th>영역</th><th>기준</th><th>인정 과목</th><th>이수</th><th>결과</th></tr>
    ${r.teach.rows.map(x=>`<tr><td class="c">${x.name}</td><td class="c">${x.need}</td><td>${esc(x.got.map(g=>g.name).join(', ')||'-')}</td><td class="c">${x.c}과목 ${x.cr}학점</td>${X(x.pass,x.pass?'충족':'미충족')}</tr>`).join('')}

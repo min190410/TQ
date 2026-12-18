@@ -181,13 +181,28 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .apage{scrollbar-width:none}.apage::-webkit-scrollbar{display:none}.apage .scroll{overflow:visible}
 .xt{table-layout:fixed}.xt td{overflow-wrap:anywhere}.xt.off{opacity:.45}.ocw{margin-top:8px}
 button.gear{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}
-.hml{margin-top:14px;border-top:1px solid var(--line2)}
-.hmi{padding:12px 2px;border-bottom:1px solid var(--line2)}
-.hmi .hmh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
-.hmi .hmk{border:1px solid var(--line2);border-radius:4px;padding:1px 6px}
-.hmi .hmt{white-space:pre-wrap;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.hmi .hmb{margin-left:auto;display:flex;gap:4px}
-.hmi .hmb button{padding:2px 8px;font-size:12px}
+.hmbox{max-width:880px;height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
+.hmw textarea{min-height:88px}
+.hmbar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
+.hmbar input[type=search]{flex:1;min-width:0}
+.hmpo{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.hmbar .hint{white-space:nowrap}
+.hml{flex:1;overflow:auto;padding-right:4px}
+.hmg{position:sticky;top:0;background:var(--panel);font-size:12.5px;font-weight:700;color:var(--ink2);padding:12px 2px 6px;border-bottom:1px solid var(--line);z-index:1}
+.hmi{display:grid;grid-template-columns:118px 1fr;gap:14px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.hmi.pin{background:var(--soft)}
+.hmm{font-size:12.5px;color:var(--ink2);line-height:1.6}
+.hmm b{display:block;font-size:13.5px;color:var(--ink);font-weight:700}
+.hmk{display:inline-block;margin-top:4px;border:1px solid var(--line2);border-radius:4px;padding:0 6px;font-size:11.5px}
+.hmt{white-space:pre-wrap;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.hmt.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.hmt mark{background:#FFF2C7;color:inherit;padding:0 1px}
+.hma{display:flex;gap:6px;margin-top:6px;align-items:center}
+.hml .hma button,.hml .hmmore{border:0;background:none;padding:2px 4px;font-size:12px;color:var(--ink3);min-height:0;height:auto;cursor:pointer}
+.hml .hma button:hover,.hml .hmmore:hover{color:var(--ink);text-decoration:underline}
+.hml .hmmore{text-decoration:underline;padding-left:0;margin-top:2px}
+.hma .up{font-size:11.5px;color:var(--ink3);margin-left:auto}
+.hmmore{border:0;background:none;padding:0;font-size:12.5px;color:var(--ink2);text-decoration:underline;cursor:pointer;margin-top:4px}
 .apage [hidden]{display:none!important}.apage{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto}.apw{padding:0 16px 40px}
 .aph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line2)}.aph h2{margin:0 8px 0 4px;font-size:18px}
 .apage.editing .aph{box-shadow:inset 0 -3px 0 var(--warn)}
@@ -323,14 +338,22 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
   <div class="msg" id="mmM" role="status"></div>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pri" id="mmGo">Gmail 임시보관함에 만들기</button></div>
 </div></div>
-<div class="modal" id="hm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="hmT">
-  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="hmT">히스토리 메모</h2><button id="hmX">닫기</button></div>
-  <textarea id="hmIn" placeholder="업무 경과, 결정 사항, 다음 담당자에게 남길 내용" aria-label="메모 내용" style="min-height:110px"></textarea>
-  <div class="row" style="margin-top:8px;justify-content:space-between;gap:8px">
-    <label class="hint" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hmOnly">이 차수 메모만 보기</label>
-    <div class="row" style="gap:6px"><button id="hmCancel" hidden>수정 취소</button><button class="pri" id="hmSave">메모 남기기</button></div>
+<div class="modal" id="hm" hidden><div class="mbox hmbox" role="dialog" aria-modal="true" aria-labelledby="hmT">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="hmT">히스토리 메모</h2><button id="hmX">닫기</button></div>
+  <div class="hmw">
+    <textarea id="hmIn" placeholder="업무 경과, 결정 사항, 다음 담당자에게 남길 내용 (Ctrl+Enter로 저장)" aria-label="메모 내용"></textarea>
+    <div class="row" style="margin-top:8px;justify-content:space-between;gap:8px">
+      <span class="hint" id="hmEditing"></span>
+      <div class="row" style="gap:6px"><button id="hmCancel" hidden>수정 취소</button><button class="pri" id="hmSave">메모 남기기</button></div>
+    </div>
+    <div class="msg" id="hmM" role="status"></div>
   </div>
-  <div class="msg" id="hmM" role="status"></div>
+  <div class="hmbar">
+    <input id="hmQ" type="search" placeholder="메모 검색" aria-label="메모 검색">
+    <select id="hmK" aria-label="차수"></select>
+    <label class="hmpo"><input type="checkbox" id="hmPinOnly">고정만</label>
+    <span class="hint" id="hmN"></span>
+  </div>
   <div id="hmL" class="hml"></div>
 </div></div>
 <div class="modal" id="ext" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="extT" style="max-width:420px">
@@ -1648,36 +1671,56 @@ async function mailDraft(){const msg=$('#mmM');msg.className='msg';
 $('#mailB').onclick=openMail;$('#mmX').onclick=()=>{G.mailT={subj:$('#mmS').value,body:$('#mmB').value};persistUI();$('#mm').hidden=true};
 $('#mmGo').onclick=mailDraft;
 /* ---------- 히스토리 메모: 담당자가 남기는 업무 기록. 드라이브 '교원자격증 심사/히스토리메모.json' 한 곳에 모든 차수 메모를 모아 둠 ---------- */
-const HM={items:null,edit:null};
-const hmNow=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}. ${p(d.getMonth()+1)}. ${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())}`};
+const HM={items:null,edit:null,open:new Set()};
+const p2=n=>String(n).padStart(2,'0');
+const hmNow=()=>{const d=new Date();return`${d.getFullYear()}. ${p2(d.getMonth()+1)}. ${p2(d.getDate())}. ${p2(d.getHours())}:${p2(d.getMinutes())}`};
 const hmKeyTxt=k=>{const [y,s]=String(k||'').split('|');return y?`${y}년도 ${s||''}`.trim():''};
+const WD='일월화수목금토';
 async function hmLoad(){if(HM.items)return;HM.items=[];if(!G.on)return;
   try{const d=await getJSON([ROOT],'히스토리메모.json');HM.items=Array.isArray(d?.items)?d.items:[]}catch(e){HM.items=null;throw e}}
 async function hmStore(){if(!G.on){demoSay();return true}
   try{await putFile([ROOT],'히스토리메모.json',J({items:HM.items}),'application/json');return true}catch(e){return false}}
-function hmDraw(){const only=$('#hmOnly').checked,k=key();
-  const it=(HM.items||[]).filter(x=>!only||x.key===k).slice().sort((a,b)=>b.ts-a.ts);
-  $('#hmL').innerHTML=it.length?it.map(x=>`<div class="hmi"><div class="hmh"><span>${esc(x.at)}${x.up?` (수정 ${esc(x.up)})`:''}</span>${x.key?`<span class="hmk">${esc(hmKeyTxt(x.key))}</span>`:''}<span class="hmb"><button data-hme="${esc(x.id)}">수정</button><button data-hmd="${esc(x.id)}">삭제</button></span></div><div class="hmt">${esc(x.text)}</div></div>`).join(''):`<p class="hint" style="padding:12px 2px">${only?'이 차수에 남긴 메모가 없어요.':'아직 남긴 메모가 없어요.'}</p>`}
-function hmReset(){HM.edit=null;$('#hmIn').value='';$('#hmSave').textContent='메모 남기기';$('#hmCancel').hidden=true}
+const hmMark=(t,q)=>{const e=esc(t);if(!q)return e;const qs=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return e.replace(new RegExp(qs,'gi'),m=>`<mark>${m}</mark>`)};
+function hmItem(x,q){const d=new Date(x.ts),long=x.text.split('\n').length>5||x.text.length>260,open=HM.open.has(x.id)||!!q;
+  return`<div class="hmi${x.pin?' pin':''}"><div class="hmm"><b>${p2(d.getMonth()+1)}. ${p2(d.getDate())} (${WD[d.getDay()]})</b>${p2(d.getHours())}:${p2(d.getMinutes())}${x.key?`<br><span class="hmk">${esc(hmKeyTxt(x.key))}</span>`:''}</div>
+  <div><div class="hmt${long&&!open?' clamp':''}">${hmMark(x.text,q)}</div>${long&&!q?`<button class="hmmore" data-hmo="${esc(x.id)}">${open?'접기':'더 보기'}</button>`:''}
+  <div class="hma"><button data-hmp="${esc(x.id)}">${x.pin?'고정 해제':'고정'}</button><button data-hme="${esc(x.id)}">수정</button><button data-hmd="${esc(x.id)}">삭제</button>${x.up?`<span class="up">수정 ${esc(x.up)}</span>`:''}</div></div></div>`}
+function hmDraw(){
+  const all=HM.items||[],q=$('#hmQ').value.trim(),k=$('#hmK').value,po=$('#hmPinOnly').checked;
+  /* 차수 목록: 메모가 있는 차수 + 지금 차수 */
+  const ks=[...new Set([key(),...all.map(x=>x.key).filter(Boolean)])].sort().reverse();
+  $('#hmK').innerHTML=`<option value="">모든 차수</option>`+ks.map(v=>`<option value="${esc(v)}"${v===k?' selected':''}>${esc(hmKeyTxt(v))}${v===key()?' (지금)':''}</option>`).join('');
+  const ql=q.toLowerCase();
+  const it=all.filter(x=>(!k||x.key===k)&&(!po||x.pin)&&(!ql||x.text.toLowerCase().includes(ql)||hmKeyTxt(x.key).toLowerCase().includes(ql))).sort((a,b)=>b.ts-a.ts);
+  $('#hmN').textContent=q||k||po?`${it.length}건 / 전체 ${all.length}건`:`${all.length}건`;
+  if(!it.length){$('#hmL').innerHTML=`<p class="hint" style="padding:16px 2px">${all.length?'조건에 맞는 메모가 없어요.':'아직 남긴 메모가 없어요.'}</p>`;return}
+  const pins=it.filter(x=>x.pin),rest=it.filter(x=>!x.pin);let h='';
+  if(pins.length)h+=`<div class="hmg">고정한 메모 · ${pins.length}건</div>`+pins.map(x=>hmItem(x,q)).join('');
+  let m='';rest.forEach(x=>{const d=new Date(x.ts),g=`${d.getFullYear()}년 ${d.getMonth()+1}월`;
+    if(g!==m){m=g;h+=`<div class="hmg">${g} · ${rest.filter(y=>{const e=new Date(y.ts);return e.getFullYear()===d.getFullYear()&&e.getMonth()===d.getMonth()}).length}건</div>`}h+=hmItem(x,q)});
+  $('#hmL').innerHTML=h}
+function hmReset(){HM.edit=null;$('#hmIn').value='';$('#hmSave').textContent='메모 남기기';$('#hmCancel').hidden=true;$('#hmEditing').textContent=''}
 $('#hmBtn').onclick=async()=>{$('#hm').hidden=false;$('#hmM').textContent='';$('#hmM').className='msg';
-  if(!HM.items){$('#hmL').innerHTML='<p class="hint" style="padding:12px 2px">불러오는 중…</p>';try{await hmLoad()}catch(e){$('#hmM').className='msg err';$('#hmM').textContent='메모를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';$('#hmL').innerHTML='';return}}
+  if(!HM.items){$('#hmL').innerHTML='<p class="hint" style="padding:16px 2px">불러오는 중…</p>';try{await hmLoad()}catch(e){$('#hmM').className='msg err';$('#hmM').textContent='메모를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';$('#hmL').innerHTML='';return}}
   hmDraw();$('#hmIn').focus()};
 $('#hmX').onclick=()=>{$('#hm').hidden=true};
 $('#hm').addEventListener('click',e=>{if(e.target.id==='hm')$('#hm').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hm').hidden)$('#hm').hidden=true});
-$('#hmOnly').onchange=hmDraw;$('#hmCancel').onclick=hmReset;
-$('#hmSave').onclick=async()=>{const t=$('#hmIn').value.trim(),m=$('#hmM');m.className='msg';
+$('#hmQ').addEventListener('input',hmDraw);$('#hmK').onchange=hmDraw;$('#hmPinOnly').onchange=hmDraw;$('#hmCancel').onclick=hmReset;
+$('#hmIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#hmSave').click()}});
+async function hmCommit(change,failMsg){if(!HM.items)return false;const back=JSON.stringify(HM.items);change();const ok=await hmStore();
+  if(!ok){HM.items=JSON.parse(back);$('#hmM').className='msg err';$('#hmM').textContent=failMsg}hmDraw();return ok}
+$('#hmSave').onclick=async()=>{const t=$('#hmIn').value.trim(),m=$('#hmM');m.className='msg';m.textContent='';
   if(!t){m.className='msg err';m.textContent='메모 내용을 적어 주세요.';return}
-  if(!HM.items)return;const back=JSON.stringify(HM.items);
-  if(HM.edit){const x=HM.items.find(x=>x.id===HM.edit);if(x){x.text=t;x.up=hmNow()}}
-  else HM.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),at:hmNow(),key:key(),text:t});
-  $('#hmSave').disabled=true;const ok=await hmStore();$('#hmSave').disabled=false;
-  if(!ok){HM.items=JSON.parse(back);m.className='msg err';m.textContent='드라이브에 저장하지 못했어요. 다시 눌러 주세요.';return}
-  m.textContent=G.on?'저장했어요.':'둘러보기라 드라이브에는 저장되지 않아요.';hmReset();hmDraw()};
-$('#hmL').addEventListener('click',async e=>{const ed=e.target.closest('[data-hme]'),dl=e.target.closest('[data-hmd]');
-  if(ed){const x=HM.items.find(x=>x.id===ed.dataset.hme);if(!x)return;HM.edit=x.id;$('#hmIn').value=x.text;$('#hmSave').textContent='수정 저장';$('#hmCancel').hidden=false;$('#hmIn').focus();return}
-  if(dl){if(!confirm('이 메모를 지울까요?'))return;const back=JSON.stringify(HM.items);HM.items=HM.items.filter(x=>x.id!==dl.dataset.hmd);if(HM.edit===dl.dataset.hmd)hmReset();
-    const ok=await hmStore();if(!ok){HM.items=JSON.parse(back);$('#hmM').className='msg err';$('#hmM').textContent='드라이브에서 지우지 못했어요. 다시 눌러 주세요.'}hmDraw()}});
+  $('#hmSave').disabled=true;
+  const ok=await hmCommit(()=>{if(HM.edit){const x=HM.items.find(x=>x.id===HM.edit);if(x){x.text=t;x.up=hmNow()}}
+    else HM.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),at:hmNow(),key:key(),text:t})},'드라이브에 저장하지 못했어요. 다시 눌러 주세요.');
+  $('#hmSave').disabled=false;if(ok){m.textContent=G.on?'저장했어요.':'둘러보기라 드라이브에는 저장되지 않아요.';hmReset();hmDraw()}};
+$('#hmL').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.hmo){HM.open.has(d.hmo)?HM.open.delete(d.hmo):HM.open.add(d.hmo);hmDraw();return}
+  if(d.hme){const x=HM.items.find(x=>x.id===d.hme);if(!x)return;HM.edit=x.id;$('#hmIn').value=x.text;$('#hmSave').textContent='수정 저장';$('#hmCancel').hidden=false;$('#hmEditing').textContent=`${x.at} 메모 수정 중`;$('#hmIn').focus();return}
+  if(d.hmp){await hmCommit(()=>{const x=HM.items.find(x=>x.id===d.hmp);if(x)x.pin=!x.pin},'드라이브에 저장하지 못했어요. 다시 눌러 주세요.');return}
+  if(d.hmd){if(!confirm('이 메모를 지울까요?'))return;if(HM.edit===d.hmd)hmReset();await hmCommit(()=>{HM.items=HM.items.filter(x=>x.id!==d.hmd)},'드라이브에서 지우지 못했어요. 다시 눌러 주세요.')}});
 /* ---------- 로그인 ---------- */
 const SCOPE='https://www.googleapis.com/auth/drive.file openid email',DSCOPE='https://www.googleapis.com/auth/drive.file';
 let askConsent=false;

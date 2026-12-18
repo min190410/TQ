@@ -1261,7 +1261,7 @@ function report(r,withMemo){
   <table><colgroup><col style="width:15%"><col style="width:24%"><col><col style="width:9%"><col style="width:13%"></colgroup><tr><th>영역</th><th>필수 과목</th><th>이수 과목</th><th>학점</th><th>결과</th></tr>
    ${r.teach.rows.map(x=>`<tr><td class="c">${x.name}</td><td>${x.req&&x.req.length?x.req.map(n=>esc(n)+((x.miss||[]).includes(n)?' (미이수)':'')).join(', '):'-'}</td><td>${esc(x.got.map(g=>g.name).join(', ')||'-')}</td><td class="c">${x.cr}</td>${X(x.pass,x.pass?'이수':'미이수')}</tr>`).join('')}
    <tr><th colspan="2">합계</th><th>${r.teach.cnt}과목</th><th>${r.teach.tot}</th>${TOT(r.teach.pass)}</tr></table>
-  </div><div class="sec"><h4>${N()}. 부족 및 확인 필요 사항</h4>${sec5}
+  ${lackRows.length||chkRows.length?`</div><div class="sec"><h4>${N()}. 부족 및 확인 필요 사항</h4>${sec5}`:''}
   </div></div>`;
 }
 function stuRows(){const V=FG.s.V,q=curId?'':norm($('#sid').value);return bySort(tgt().slice().sort((a,b)=>(a.college+'|'+a.dept+'|'+a.id).localeCompare(b.college+'|'+b.dept+'|'+b.id,'ko')).map(judge).filter(r=>Object.keys(SFL).every(k=>!SFL[k]||!V[k]||SFL[k].includes(V[k](r)))&&(!q||norm(r.s.id).includes(q)||norm(r.s.name).includes(q))),SFL.sort)}

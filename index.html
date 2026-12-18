@@ -836,6 +836,11 @@ function mergeDual(t,rows){const n={},d={};rows.forEach(r=>{n[r.id]=(n[r.id]||0)
 const isSabeom=s=>/사범/.test(s.college||'')||DEPTS.includes(deptKey(s.dept));
 const dualCnt=id=>cur.dual.has(id)?(cur.dualN?.[id]||1):0;
 const needDual=s=>{const n=dualCnt(s.id);return isSabeom(s)?n>=1:n>=2};
+/* 리포트용 선발일: 명단 날짜 중 빠른 날이 1전공, 늦은 날이 이중전공.
+   사범대학 학생은 1전공이 원래 교직이라 명단 날짜는 이중전공 선발일 */
+const selDates=s=>{const d=(cur.dualD?.[s.id]||[]).slice().sort();if(!d.length)return{major:'',dual:''};
+  return isSabeom(s)?{major:'',dual:d[d.length-1]}:{major:d[0],dual:d.length>1?d[d.length-1]:''}};
+const selTxt=(name,d)=>d?`${name}(${d} 선발)`:name;
 function apply(type,res,how){
   if(type==='dual'){if(how==='replace'){cur.dual=new Set();cur.dualN={};cur.dualD={}}mergeDual(cur,res.rows);return}
   if(type==='grad'){if(how==='replace'||!cur.grad)cur.grad={};res.rows.forEach(r=>cur.grad[r.id]=r.res);return}
@@ -1166,8 +1171,8 @@ function report(r,withMemo){
   return`<div class="rp"><h3>교원자격증 취득 요건 확인 결과</h3>
   <div class="top"><table style="flex:1"><colgroup><col style="width:16%"><col><col style="width:16%"><col></colgroup>
    <tr><th>학번</th><td>${esc(s.id)}</td><th>이중전공</th><td>${esc(s.dual||'-')}</td></tr>
-   <tr><th>성명</th><td>${esc(s.name)}</td><th>복수교직</th><td>${r.dual?esc(`${s.dual||'-'}${cur.dualD?.[s.id]?.length?` (${cur.dualD[s.id].join(', ')})`:''}`):dualCnt(s.id)?'해당 없음 (명단 1회 · 1전공만 교직)':'해당 없음'}</td></tr>
-   <tr><th>학과</th><td>${esc(s.dept)}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
+   <tr><th>성명</th><td>${esc(s.name)}</td><th>복수교직</th><td>${r.dual?esc(selTxt(s.dual||'-',selDates(s).dual)):'해당 없음'}</td></tr>
+   <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
    <div class="verdict"><span>종합 판정</span><b>${r.all?'충족':'미충족'}</b></div></div>
   <div class="sec"><h4>${N()}. 종합 결과</h4>
   <table><colgroup><col style="width:20%"><col><col><col style="width:13%"></colgroup><tr><th>구분</th><th>기준</th><th>이수</th><th>판정</th></tr>

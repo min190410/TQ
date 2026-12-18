@@ -720,7 +720,7 @@ function persistWork(){if(!G.on){demoSay();return}const k=key();G.dirty.add('wor
 function persistUI(){if(!G.on)return;later('ui',async()=>{try{await putFile([ROOT],'화면상태.json',J(uiState()),'application/json')}catch(e){}},800)}
 function demoSay(){if(G.preview){say('드라이브에 저장 중…');later('pv',()=>{say(`드라이브에 저장됨 ${stamp(true).split('. ').pop()}`)},500)}else say('둘러보기 모드: 저장되지 않아요')}
 const UIK={};let curKey=null;
-let FL={dept:null,pass:null,chk:null,gc:null,sc:null},SFL={col:null,dept:null,pass:null,chk:null};
+let FL={dept:null,pass:null,chk:null,gc:null,sc:null,st:null},SFL={col:null,dept:null,pass:null,chk:null};
 const snapUI=()=>{if(curKey)UIK[curKey]={mode,cond,typ,curId,fl:FL,sfl:SFL,q:$('#q').value}};
 /* 성인지교육 충족 기준 (교원자격증 취득 로드맵 기준)
    2017학번 이하: 이수 의무 없음(2020년 2학기까지 6학기 이상 수료자) / 2018~2020학번: 연 1회씩 총 2회 / 2021학번부터: 연 1회씩 총 4회 */
@@ -750,7 +750,7 @@ async function switchKey(){
   $('#path').textContent=pathParts().join(' / ');
   if(G.on){say('드라이브에서 불러오는 중…');cur=await loadKey(k);say('드라이브와 연결됨')}
   else{ST[k]=ST[k]||blank();cur=ST[k]}
-  const u=UIK[k]||{};cond=u.cond||'all';typ=u.typ||'master';curId=u.curId||null;FL=Object.assign({dept:null,pass:null,chk:null,gc:null,sc:null},u.fl||{});SFL=Object.assign({col:null,dept:null,pass:null,chk:null},u.sfl||{});delete FL.grad;delete SFL.grad;$('#q').value=u.q||'';
+  const u=UIK[k]||{};cond=u.cond||'all';typ=u.typ||'master';curId=u.curId||null;FL=Object.assign({dept:null,pass:null,chk:null,gc:null,sc:null,st:null},u.fl||{});SFL=Object.assign({col:null,dept:null,pass:null,chk:null},u.sfl||{});delete FL.grad;delete SFL.grad;$('#q').value=u.q||'';
   render();renderList();
   setMode(u.mode===2?2:1);
 }
@@ -1048,10 +1048,13 @@ function condCell(r,plain){
    case'sg':{const tx=sgText(r.sg);return[plain?tx:(r.sg.cap?`<button class="sgv" data-sgv="${esc(r.s.id)}">${tx}</button>`:esc(tx)),tg(r.sg.pass)]}
    case'nt':return[plain?(r.nt.pass?'수령 '+fd(r.nt.date):'미접수'):`<label class="ntd"><input data-nt="${esc(r.s.id)}" value="${esc(r.nt.date)}" inputmode="numeric" maxlength="6" placeholder="yymmdd" aria-label="수령일"></label>`,tg(r.nt.pass)];
    default:{if(String(cond).startsWith('x:')){const x=(r.ex||[]).find(e=>'x:'+e.id===cond);return x?[x.type==='num'?`${x.got} / ${x.needText}`:x.got,tg(x.pass)]:['-','-']}
-     const f=[['전공',r.major.pass],['이중',r.dm.pass],['교직',r.teach.pass],['성적',r.grade.pass],['인적성',r.apt.pass],['CPR',r.cpr.pass],['성인지',r.sg.pass],['무시험원서',r.nt.pass],...(r.ex||[]).map(x=>[x.name,x.pass])].filter(x=>!x[1]).map(x=>x[0]);
+     const f=lackOf(r);
      return[f.length?'미비: '+f.join(', '):'모든 조건 충족',tg(r.all)]}
   }
 }
+/* 종합 판정의 미비 항목 이름 목록 (이수 현황 칸과 필터가 함께 씀) */
+const LACKS=['전공','이중','교직','성적','인적성','CPR','성인지','무시험원서'];
+const lackOf=r=>[['전공',r.major.pass],['이중',r.dm.pass],['교직',r.teach.pass],['성적',r.grade.pass],['인적성',r.apt.pass],['CPR',r.cpr.pass],['성인지',r.sg.pass],['무시험원서',r.nt.pass],...(r.ex||[]).map(x=>[x.name,x.pass])].filter(x=>!x[1]).map(x=>x[0]);
 /* 조건별 조회의 확인 필요: 종합 판정은 전체, 그 밖은 그 조건에 해당하는 것만 */
 const cks=r=>cond==='all'?r.checks:r.checks.filter(c=>(c[4]||'').split(' ').includes(cond)&&(cond!=='dmajor'||r.dual));
 const passOf=r=>String(cond).startsWith('x:')?!!(r.ex||[]).find(e=>'x:'+e.id===cond)?.pass:({all:r.all,major:r.major.pass,dmajor:r.dm.pass,teach:r.teach.pass,grade:r.grade.pass,apt:r.apt.pass,cpr:r.cpr.pass,sg:r.sg.pass,nt:r.nt.pass})[cond];
@@ -1077,9 +1080,9 @@ const tgt=()=>hasGrad()?cur.master.filter(s=>!['추가학기 이수대상','결�
 /* 조건별 조회 범위: FL.sc==='pre' 졸업예정자(종합 전체), 그 밖은 대상(졸업) */
 const isPre=()=>FL.sc==='pre';
 const base=()=>isPre()?cur.master:tgt();
-const FV={pass:r=>passOf(r)?'충족':'미비',chk:r=>cks(r).length?'있음':'없음',dept:r=>r.s.dept,gc:r=>gradCat(r.s.id),yr:r=>String(r.s.id).slice(0,4)};
-const FOPT={pass:()=>['충족','미비'],chk:()=>['있음','없음'],dept:()=>[...new Set(base().map(s=>s.dept))].sort(),gc:()=>GCAT.filter(k=>cur.master.some(s=>gradCat(s.id)===k)),yr:()=>[...new Set(base().map(s=>String(s.id).slice(0,4)))].sort()};
-const fOk=(r,skip)=>Object.keys(FL).every(k=>k===skip||!FL[k]||!FV[k]||FL[k].includes(FV[k](r)));
+const FV={st:r=>{if(cond!=='all')return null;const f=lackOf(r);return f.length?f:['모든 조건 충족']},pass:r=>passOf(r)?'충족':'미비',chk:r=>cks(r).length?'있음':'없음',dept:r=>r.s.dept,gc:r=>gradCat(r.s.id),yr:r=>String(r.s.id).slice(0,4)};
+const FOPT={st:()=>{const rs=base().map(judge),has=new Set(rs.flatMap(r=>{const f=lackOf(r);return f.length?f:['모든 조건 충족']}));return['모든 조건 충족',...LACKS,...(OC.custom||[]).map(c=>c.name)].filter((v,i,a)=>has.has(v)&&a.indexOf(v)===i)},pass:()=>['충족','미비'],chk:()=>['있음','없음'],dept:()=>[...new Set(base().map(s=>s.dept))].sort(),gc:()=>GCAT.filter(k=>cur.master.some(s=>gradCat(s.id)===k)),yr:()=>[...new Set(base().map(s=>String(s.id).slice(0,4)))].sort()};
+const fOk=(r,skip)=>Object.keys(FL).every(k=>{if(k===skip||!FL[k]||!FV[k])return true;const v=FV[k](r);return v===null||(Array.isArray(v)?v.some(x=>FL[k].includes(x)):FL[k].includes(v))});
 /* 학번 정렬: 'asc' 이전 학번→최신 학번, 'desc' 최신→이전 */
 const bySort=(rs,o)=>o?rs.slice().sort((a,b)=>(o==='asc'?1:-1)*String(a.s.id).localeCompare(String(b.s.id))):rs;
 function rowsNow(){const q=norm($('#q').value);return bySort(base().map(judge).filter(r=>inCond(r)&&fOk(r)&&(!q||norm(r.s.id).includes(q)||norm(r.s.name).includes(q))),FL.sort)}
@@ -1090,7 +1093,7 @@ function renderList(){
   refreshStats();
   const rs=rowsNow(),fb=k=>`<button class="flt ${FL[k]||(k==='yr'&&FL.sort)?'on':''}" data-f="${k}" aria-label="필터">▼</button>`;
   const gC=true,nC=8;
-  L.innerHTML=`<div class="scroll"><table><thead><tr><th>학번${fb('yr')}</th><th>성명</th><th>학과${fb('dept')}</th><th>이중전공</th>${gC?`<th>판정결과${fb('gc')}</th>`:''}<th>이수 현황</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
+  L.innerHTML=`<div class="scroll"><table><thead><tr><th>학번${fb('yr')}</th><th>성명</th><th>학과${fb('dept')}</th><th>이중전공</th>${gC?`<th>판정결과${fb('gc')}</th>`:''}<th>이수 현황${cond==='all'?fb('st'):''}</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
     return`<tr><td><button class="idl" data-id="${esc(r.s.id)}">${esc(r.s.id)}</button></td><td>${esc(r.s.name)}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.dual||'-')}</td>${gC?`<td>${esc(gradTxt(r.s.id))}</td>`:''}<td>${cond==='sg'||cond==='nt'?a:esc(a)}</td><td>${b}</td><td class="n">${cks(r).length?`<button class="qbtn" data-q="${esc(r.s.id)}">${cks(r).length}건</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="${nC}" class="empty">${cond==='dmajor'&&!cur.dual.size?'복수교직 대상 학생이 없어요.':'조건에 맞는 학생이 없어요.'}</td></tr>`}</tbody></table></div>`;
 }
 /* 엑셀식 열 필터: c=조건별 조회 목록, s=학생 명단 */

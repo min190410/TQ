@@ -1226,7 +1226,7 @@ function report(r,withMemo){
     lackRows.map((x,i)=>x.replace('<tr>',`<tr>${i===0?`<td class="c" rowspan="${lackRows.length}">부족</td>`:''}`)).join('')}${
     chkRows.map((x,i)=>x.replace('<tr>',`<tr>${i===0?`<td class="c" rowspan="${chkRows.length}">확인 필요</td>`:''}`)).join('')}</table>`;
   const m=cur.memos[s.id];
-  return`<div class="rp"><h3>교원자격증 취득 요건 확인 결과</h3>
+  return`<div class="rp"><h3>교원자격증 취득 심사 결과</h3>
   <div class="top"><table style="flex:1"><colgroup><col style="width:16%"><col><col style="width:16%"><col></colgroup>
    <tr><th>학번</th><td>${esc(s.id)}</td><th>성명</th><td>${esc(s.name)}</td></tr>
    <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>이중전공</th><td>${esc((noDual(s)?'':s.dual||'-'))}</td></tr>

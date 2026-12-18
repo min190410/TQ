@@ -179,6 +179,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .apage{scrollbar-width:none}.apage::-webkit-scrollbar{display:none}.apage .scroll{overflow:visible}
 .xt{table-layout:fixed}.xt td{overflow-wrap:anywhere}.xt.off{opacity:.45}.ocw{margin-top:8px}
 button.gear{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.hml{margin-top:14px;border-top:1px solid var(--line2)}
+.hmi{padding:12px 2px;border-bottom:1px solid var(--line2)}
+.hmi .hmh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin-bottom:6px}
+.hmi .hmk{border:1px solid var(--line2);border-radius:4px;padding:1px 6px}
+.hmi .hmt{white-space:pre-wrap;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.hmi .hmb{margin-left:auto;display:flex;gap:4px}
+.hmi .hmb button{padding:2px 8px;font-size:12px}
 .apage [hidden]{display:none!important}.apage{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto}.apw{padding:0 16px 40px}
 .aph{display:flex;gap:10px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line2)}.aph h2{margin:0 8px 0 4px;font-size:18px}
 .apage.editing .aph{box-shadow:inset 0 -3px 0 var(--warn)}
@@ -212,7 +219,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
 </div></div>
 <header>
   <div class="bar">
-    <div><button id="admBtn" class="gear" hidden aria-label="설정" title="설정 (기준표·판정 조건)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <div><button id="admBtn" class="gear" hidden aria-label="설정" title="설정 (기준표·판정 조건)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="hmBtn" class="gear" hidden aria-label="히스토리 메모" title="히스토리 메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l4 4v14H6z"/><path d="M16 3v4h4"/><path d="M9 11h7M9 15h7M9 19h4"/><path d="M3 6v15"/></svg></button></div>
     <h1 class="ttl wait"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
     <div class="hr"><div class="tg"><button id="m1" class="on">심사</button><button id="mSw" role="switch" aria-checked="false" aria-label="심사 / 결과 전환"><i></i></button><button id="m2">결과</button></div></div>
   </div>
@@ -313,6 +320,16 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
   <textarea id="mmB" placeholder="본문" aria-label="본문" style="min-height:220px"></textarea>
   <div class="msg" id="mmM" role="status"></div>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pri" id="mmGo">Gmail 임시보관함에 만들기</button></div>
+</div></div>
+<div class="modal" id="hm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="hmT">
+  <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="hmT">히스토리 메모</h2><button id="hmX">닫기</button></div>
+  <textarea id="hmIn" placeholder="업무 경과, 결정 사항, 다음 담당자에게 남길 내용" aria-label="메모 내용" style="min-height:110px"></textarea>
+  <div class="row" style="margin-top:8px;justify-content:space-between;gap:8px">
+    <label class="hint" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="hmOnly">이 차수 메모만 보기</label>
+    <div class="row" style="gap:6px"><button id="hmCancel" hidden>수정 취소</button><button class="pri" id="hmSave">메모 남기기</button></div>
+  </div>
+  <div class="msg" id="hmM" role="status"></div>
+  <div id="hmL" class="hml"></div>
 </div></div>
 <div class="modal" id="ext" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="extT" style="max-width:420px">
   <h2 id="extT" style="margin-bottom:8px">로그인 시간이 곧 끝나요</h2>
@@ -1623,6 +1640,37 @@ async function mailDraft(){const msg=$('#mmM');msg.className='msg';
   finally{$('#mmGo').disabled=false}}
 $('#mailB').onclick=openMail;$('#mmX').onclick=()=>{G.mailT={subj:$('#mmS').value,body:$('#mmB').value};persistUI();$('#mm').hidden=true};
 $('#mmGo').onclick=mailDraft;
+/* ---------- 히스토리 메모: 담당자가 남기는 업무 기록. 드라이브 '교원자격증 심사/히스토리메모.json' 한 곳에 모든 차수 메모를 모아 둠 ---------- */
+const HM={items:null,edit:null};
+const hmNow=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}. ${p(d.getMonth()+1)}. ${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())}`};
+const hmKeyTxt=k=>{const [y,s]=String(k||'').split('|');return y?`${y}년도 ${s||''}`.trim():''};
+async function hmLoad(){if(HM.items)return;HM.items=[];if(!G.on)return;
+  try{const d=await getJSON([ROOT],'히스토리메모.json');HM.items=Array.isArray(d?.items)?d.items:[]}catch(e){HM.items=null;throw e}}
+async function hmStore(){if(!G.on){demoSay();return true}
+  try{await putFile([ROOT],'히스토리메모.json',J({items:HM.items}),'application/json');return true}catch(e){return false}}
+function hmDraw(){const only=$('#hmOnly').checked,k=key();
+  const it=(HM.items||[]).filter(x=>!only||x.key===k).slice().sort((a,b)=>b.ts-a.ts);
+  $('#hmL').innerHTML=it.length?it.map(x=>`<div class="hmi"><div class="hmh"><span>${esc(x.at)}${x.up?` (수정 ${esc(x.up)})`:''}</span>${x.key?`<span class="hmk">${esc(hmKeyTxt(x.key))}</span>`:''}<span class="hmb"><button data-hme="${esc(x.id)}">수정</button><button data-hmd="${esc(x.id)}">삭제</button></span></div><div class="hmt">${esc(x.text)}</div></div>`).join(''):`<p class="hint" style="padding:12px 2px">${only?'이 차수에 남긴 메모가 없어요.':'아직 남긴 메모가 없어요.'}</p>`}
+function hmReset(){HM.edit=null;$('#hmIn').value='';$('#hmSave').textContent='메모 남기기';$('#hmCancel').hidden=true}
+$('#hmBtn').onclick=async()=>{$('#hm').hidden=false;$('#hmM').textContent='';$('#hmM').className='msg';
+  if(!HM.items){$('#hmL').innerHTML='<p class="hint" style="padding:12px 2px">불러오는 중…</p>';try{await hmLoad()}catch(e){$('#hmM').className='msg err';$('#hmM').textContent='메모를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';$('#hmL').innerHTML='';return}}
+  hmDraw();$('#hmIn').focus()};
+$('#hmX').onclick=()=>{$('#hm').hidden=true};
+$('#hm').addEventListener('click',e=>{if(e.target.id==='hm')$('#hm').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hm').hidden)$('#hm').hidden=true});
+$('#hmOnly').onchange=hmDraw;$('#hmCancel').onclick=hmReset;
+$('#hmSave').onclick=async()=>{const t=$('#hmIn').value.trim(),m=$('#hmM');m.className='msg';
+  if(!t){m.className='msg err';m.textContent='메모 내용을 적어 주세요.';return}
+  if(!HM.items)return;const back=JSON.stringify(HM.items);
+  if(HM.edit){const x=HM.items.find(x=>x.id===HM.edit);if(x){x.text=t;x.up=hmNow()}}
+  else HM.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),ts:Date.now(),at:hmNow(),key:key(),text:t});
+  $('#hmSave').disabled=true;const ok=await hmStore();$('#hmSave').disabled=false;
+  if(!ok){HM.items=JSON.parse(back);m.className='msg err';m.textContent='드라이브에 저장하지 못했어요. 다시 눌러 주세요.';return}
+  m.textContent=G.on?'저장했어요.':'둘러보기라 드라이브에는 저장되지 않아요.';hmReset();hmDraw()};
+$('#hmL').addEventListener('click',async e=>{const ed=e.target.closest('[data-hme]'),dl=e.target.closest('[data-hmd]');
+  if(ed){const x=HM.items.find(x=>x.id===ed.dataset.hme);if(!x)return;HM.edit=x.id;$('#hmIn').value=x.text;$('#hmSave').textContent='수정 저장';$('#hmCancel').hidden=false;$('#hmIn').focus();return}
+  if(dl){if(!confirm('이 메모를 지울까요?'))return;const back=JSON.stringify(HM.items);HM.items=HM.items.filter(x=>x.id!==dl.dataset.hmd);if(HM.edit===dl.dataset.hmd)hmReset();
+    const ok=await hmStore();if(!ok){HM.items=JSON.parse(back);$('#hmM').className='msg err';$('#hmM').textContent='드라이브에서 지우지 못했어요. 다시 눌러 주세요.'}hmDraw()}});
 /* ---------- 로그인 ---------- */
 const SCOPE='https://www.googleapis.com/auth/drive.file openid email',DSCOPE='https://www.googleapis.com/auth/drive.file';
 let askConsent=false;
@@ -1644,7 +1692,7 @@ async function useToken(tok,exp){
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
-  const done=()=>{$('#gate').hidden=true;$('.ttl').classList.remove('wait');$('#admBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
+  const done=()=>{$('#gate').hidden=true;$('.ttl').classList.remove('wait');$('#admBtn').hidden=false;$('#hmBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
   if(G.on){
     /* 마지막 작업 차수를 먼저 띄우고, 화면 상태·작업 데이터를 동시에 불러온 뒤에 화면을 엶 */
     gateMsg('마지막 작업을 불러오는 중…');$('#gIn').hidden=true;

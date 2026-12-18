@@ -193,6 +193,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
 .gbox{width:100%;max-width:420px;border:1px solid var(--ink);padding:32px 28px;text-align:center}
 .gbox h1{font-size:24px;margin:0 0 8px}.gbox p{margin:0 0 20px;color:var(--ink2);font-size:14px}
 .gbox button{width:100%;height:44px;margin-top:8px}
+.ttl.wait{visibility:hidden}
 </style>
 </head>
 <body>
@@ -206,7 +207,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
 <header>
   <div class="bar">
     <div><button id="admBtn" class="gear" hidden aria-label="설정" title="설정 (기준표·판정 조건)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
-    <h1 class="ttl"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
+    <h1 class="ttl wait"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
     <div class="hr"><div class="tg"><button id="m1" class="on">심사</button><button id="mSw" role="switch" aria-checked="false" aria-label="심사 / 결과 전환"><i></i></button><button id="m2">결과</button></div></div>
   </div>
   <div class="sub" id="subBar" hidden>
@@ -723,7 +724,7 @@ const snapUI=()=>{if(curKey)UIK[curKey]={mode,cond,typ,curId,fl:FL,sfl:SFL,q:$('
    2017학번 이하: 이수 의무 없음(2020년 2학기까지 6학기 이상 수료자) / 2018~2020학번: 연 1회씩 총 2회 / 2021학번부터: 연 1회씩 총 4회 */
 const sgNeed=id=>{if(!OC.on.sg)return 0;const b=ocB(OC.sg,year(id));return b?b.n:0};
 const sgNeedText=n=>n===0?'이수 의무 없음':`${n}회 이상`;
-const uiState=()=>{snapUI();return{yr:$('#yr').value,sem:$('#sem').value,per:UIK,mail:G.mailT}};
+const uiState=()=>{snapUI();const at=Date.now();if(G.on)LS.set('tqLast',{yr:$('#yr').value,sem:$('#sem').value,at});return{yr:$('#yr').value,sem:$('#sem').value,at,per:UIK,mail:G.mailT}};
 async function loadKey(k){const st=ST[k]=ST[k]||blank();if(!G.on)return st;if(st._p)return st._p;
   st._p=(async()=>{try{const P=[...stagePartsOf(k),'판정 결과·메모'];
     const [d,w]=await Promise.all([getJSON(P,'작업데이터.json'),getJSON(P,'담당자입력.json')]);
@@ -743,7 +744,7 @@ async function switchKey(){
   if(!/^\d{4}$/.test(y)){$('#yrErr').textContent='연도는 숫자 4자리로 입력하세요';subShow();return}
   $('#yrErr').textContent='';subShow();
   snapUI();
-  const k=key();curKey=k;if(G.on)LS.set('tqLast',{yr:y,sem:$('#sem').value});
+  const k=key();curKey=k;if(G.on)LS.set('tqLast',{yr:y,sem:$('#sem').value,at:Date.now()});
   $('#path').textContent=pathParts().join(' / ');
   if(G.on){say('드라이브에서 불러오는 중…');cur=await loadKey(k);say('드라이브와 연결됨')}
   else{ST[k]=ST[k]||blank();cur=ST[k]}
@@ -1608,14 +1609,14 @@ async function useToken(tok,exp){
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
-  const done=()=>{$('#gate').hidden=true;$('#admBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
+  const done=()=>{$('#gate').hidden=true;$('.ttl').classList.remove('wait');$('#admBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
   if(G.on){
     /* 마지막 작업 차수를 먼저 띄우고, 화면 상태·작업 데이터를 동시에 불러온 뒤에 화면을 엶 */
     gateMsg('마지막 작업을 불러오는 중…');$('#gIn').hidden=true;
     const first=LS.get('tqLast')?loadKey(key()):null;const critP=loadCriteria();
     try{const ui=await getJSON([ROOT],'화면상태.json');
       if(ui){if(ui.mail)G.mailT=ui.mail;Object.assign(UIK,ui.per||{});if(!ui.per&&ui.mode)UIK[key()]={mode:ui.mode,cond:ui.cond,curId:ui.curId,dept:ui.dept};
-        if(/^\d{4}$/.test(ui.yr)&&key()!==`${ui.yr}|${ui.sem||'1학기'}`){$('#yr').value=ui.yr;$('#sem').value=ui.sem||'1학기'}}}catch(e){}
+        const lc=LS.get('tqLast');if(/^\d{4}$/.test(ui.yr)&&!(lc&&lc.at&&ui.at&&lc.at>ui.at)&&key()!==`${ui.yr}|${ui.sem||'1학기'}`){$('#yr').value=ui.yr;$('#sem').value=ui.sem||'1학기'}}}catch(e){}
     await critP;if(first)await first;await switchKey();done();$('#gIn').hidden=false;return}
   done();
   if(G.preview){$('#who').textContent='cert@example.ac.kr';$('#logout').hidden=false;$('#pvExt').hidden=false;$('#sample').hidden=true;await switchKey();sample();say('드라이브와 연결됨');return}

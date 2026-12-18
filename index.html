@@ -57,6 +57,10 @@ main{max-width:none;margin:0;padding:16px 16px 60px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:16px}
 .card h2{font-size:16px;margin:0 0 12px;font-weight:700}
 .up{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,1.25fr);gap:18px}
+/* 같은 표는 내용이 바뀌어도 열 너비가 흔들리지 않게 고정 */
+table.lst,table.stu{table-layout:fixed;width:100%}
+table.lst th,table.stu th{white-space:nowrap}
+.rp table.sum td.c{white-space:nowrap}
 /* 긴 안내 문구가 왼쪽 칸 너비를 늘려 오른쪽 기록 표를 찌그러뜨리지 않게: 문구는 칸 너비 안에서 줄바꿈 */
 #upMsg,#dest{width:0;min-width:100%;overflow-wrap:anywhere}
 @media(max-width:820px){.up{grid-template-columns:1fr}}
@@ -1107,7 +1111,7 @@ function renderList(){
   refreshStats();
   const rs=rowsNow(),fb=k=>`<button class="flt ${FL[k]||(k==='yr'&&FL.sort)?'on':''}" data-f="${k}" aria-label="필터">▼</button>`;
   const gC=true,nC=8;
-  L.innerHTML=`<div class="scroll"><table><thead><tr><th>학번${fb('yr')}</th><th>성명</th><th>학과${fb('dept')}</th><th>이중전공</th>${gC?`<th>판정결과${fb('gc')}</th>`:''}<th>이수 현황${cond==='all'?fb('st'):''}</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
+  L.innerHTML=`<div class="scroll"><table class="lst"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:13%"><col style="width:11%"><col><col style="width:8%"><col style="width:9%"></colgroup><thead><tr><th>학번${fb('yr')}</th><th>성명</th><th>학과${fb('dept')}</th><th>이중전공</th>${gC?`<th>판정결과${fb('gc')}</th>`:''}<th>이수 현황${cond==='all'?fb('st'):''}</th><th>판정${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>{const [a,b]=condCell(r);
     return`<tr><td><button class="idl" data-id="${esc(r.s.id)}">${esc(r.s.id)}</button></td><td>${esc(r.s.name)}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.dual||'-')}</td>${gC?`<td>${esc(gradTxt(r.s.id))}</td>`:''}<td>${cond==='sg'||cond==='nt'?a:esc(a)}</td><td>${b}</td><td class="n">${cks(r).length?`<button class="qbtn" data-q="${esc(r.s.id)}">${cks(r).length}건</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="${nC}" class="empty">${cond==='dmajor'&&!cur.dual.size?'복수교직 대상 학생이 없어요.':'조건에 맞는 학생이 없어요.'}</td></tr>`}</tbody></table></div>`;
 }
 /* 엑셀식 열 필터: c=조건별 조회 목록, s=학생 명단 */
@@ -1170,16 +1174,16 @@ function report(r,withMemo){
   const m=cur.memos[s.id];
   return`<div class="rp"><h3>교원자격증 취득 요건 확인 결과</h3>
   <div class="top"><table style="flex:1"><colgroup><col style="width:16%"><col><col style="width:16%"><col></colgroup>
-   <tr><th>학번</th><td>${esc(s.id)}</td><th>이중전공</th><td>${esc(s.dual||'-')}</td></tr>
-   <tr><th>성명</th><td>${esc(s.name)}</td><th>복수교직</th><td>${r.dual?esc(selTxt(s.dual||'-',selDates(s).dual)):'해당 없음'}</td></tr>
-   <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
+   <tr><th>학번</th><td>${esc(s.id)}</td><th>성명</th><td>${esc(s.name)}</td></tr>
+   <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>이중전공</th><td>${esc(s.dual||'-')}</td></tr>
+   <tr><th>복수교직</th><td>${r.dual?esc(selTxt(s.dual||'-',selDates(s).dual)):'해당 없음'}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
    <div class="verdict"><span>종합 판정</span><b>${r.all?'충족':'미충족'}</b></div></div>
   <div class="sec"><h4>${N()}. 종합 결과</h4>
-  <table><colgroup><col style="width:20%"><col><col><col style="width:13%"></colgroup><tr><th>구분</th><th>기준</th><th>이수</th><th>판정</th></tr>
+  <table class="sum"><colgroup><col style="width:27%"><col><col><col style="width:11%"></colgroup><tr><th>구분</th><th>기준</th><th>이수</th><th>판정</th></tr>
    <tr><td class="c">전공기본이수과목</td><td>${need(gm)}</td><td>${sum(gm)}</td>${X(gm&&gm.pass,gm&&gm.pass?'충족':'미충족')}</tr>
    ${showE(ge)?`<tr><td class="c">교과교육과목</td><td>${need(ge)}</td><td>${sum(ge)}</td>${X(ge&&ge.pass,ge&&ge.pass?'충족':'미충족')}</tr>`:''}
-   ${r.dm.on?`<tr><td class="c">이중전공<br>전공기본이수과목</td><td>${need(dA)}</td><td>${sum(dA)}</td>${X(dA&&dA.pass,dA&&dA.pass?'충족':'미충족')}</tr>
-   ${dE||!r.dm.cr?`<tr><td class="c">이중전공<br>교과교육과목</td><td>${need(dE)}</td><td>${sum(dE)}</td>${X(dE&&dE.pass,dE&&dE.pass?'충족':'미충족')}</tr>`:''}`:''}
+   ${r.dm.on?`<tr><td class="c">이중전공 전공기본이수과목</td><td>${need(dA)}</td><td>${sum(dA)}</td>${X(dA&&dA.pass,dA&&dA.pass?'충족':'미충족')}</tr>
+   ${dE||!r.dm.cr?`<tr><td class="c">이중전공 교과교육과목</td><td>${need(dE)}</td><td>${sum(dE)}</td>${X(dE&&dE.pass,dE&&dE.pass?'충족':'미충족')}</tr>`:''}`:''}
    <tr><td class="c">교직과목</td><td>${r.teach.need}학점 이상 (영역별 기준 충족)</td><td>${r.teach.tot}학점</td>${X(r.teach.pass,r.teach.pass?'충족':'미충족')}</tr>
    <tr><td class="c">성적 기준</td><td>${esc(r.grade.need)}</td><td>${esc(r.grade.got)}</td>${X(r.grade.pass,r.grade.pass?'충족':'미충족')}</tr>
    <tr><td class="c">인적성 검사</td><td>${r.apt.need?`적격 ${r.apt.need}회 이상`:'판정하지 않음'}</td><td>${r.apt.got}회</td>${X(r.apt.pass,r.apt.pass?'충족':'미충족')}</tr>
@@ -1202,7 +1206,7 @@ function stuList(){
   if(!cur.master.length){$('#v2N').textContent='';$('#rep').innerHTML='<div class="empty">종합 데이터를 먼저 올려 주세요.</div>';return}
   const rs=stuRows(),fb=k=>`<button class="flt ${SFL[k]||(k==='yr'&&SFL.sort)?'on':''}" data-g="s" data-f="${k}" aria-label="필터">▼</button>`
   $('#v2T').textContent='학생 명단';$('#v2N').textContent=`${rs.length}명`;
-  $('#rep').innerHTML=`<div class="scroll"><table class="stu"><thead><tr><th>단과대학${fb('col')}</th><th>소속 학과${fb('dept')}</th><th>학번${fb('yr')}</th><th>이름</th><th>판정 결과${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>`<tr data-sid="${esc(r.s.id)}" tabindex="0"><td>${esc(r.s.college||'-')}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.id)}</td><td>${esc(r.s.name)}</td><td><span class="tag ${r.all?'t-ok':'t-no'}">${r.all?'충족':'미비'}</span></td><td>${r.checks.length?`<button class="qbtn" data-q="${esc(r.s.id)}">${r.checks.length}건</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">조건에 맞는 학생이 없어요.</td></tr>'}</tbody></table></div>`;
+  $('#rep').innerHTML=`<div class="scroll"><table class="stu"><colgroup><col style="width:15%"><col style="width:21%"><col style="width:16%"><col style="width:14%"><col style="width:17%"><col style="width:17%"></colgroup><thead><tr><th>단과대학${fb('col')}</th><th>소속 학과${fb('dept')}</th><th>학번${fb('yr')}</th><th>이름</th><th>판정 결과${fb('pass')}</th><th>확인 필요${fb('chk')}</th></tr></thead><tbody>${rs.length?rs.map(r=>`<tr data-sid="${esc(r.s.id)}" tabindex="0"><td>${esc(r.s.college||'-')}</td><td>${esc(r.s.dept)}</td><td>${esc(r.s.id)}</td><td>${esc(r.s.name)}</td><td><span class="tag ${r.all?'t-ok':'t-no'}">${r.all?'충족':'미비'}</span></td><td>${r.checks.length?`<button class="qbtn" data-q="${esc(r.s.id)}">${r.checks.length}건</button>`:''}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">조건에 맞는 학생이 없어요.</td></tr>'}</tbody></table></div>`;
 }
 function showStudent(id,quiet){
   const msg=$('#v2Msg');msg.textContent='';

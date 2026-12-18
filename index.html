@@ -108,8 +108,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rp th,.rp td{border:1px solid #111;padding:5px 7px;color:#111;vertical-align:middle;line-height:1.45;word-break:keep-all}
 .rp th{background:#efefef;text-align:center;font-weight:700;font-size:12.5px}
 .rp .c{text-align:center}
-.rp th.tok{font-weight:800;position:relative}
-.rp th.tok::after{content:'';position:absolute;left:-1px;top:-1px;right:-1px;bottom:-1px;border:2.5px solid #111;pointer-events:none}
+.rp .jok,.rp .jno{position:relative;font-weight:600}
+.rp .jok{color:#0b8a43}.rp .jno{color:#d0341c}
+.rp .jok::after,.rp .jno::after{content:'';position:absolute;left:-1px;top:-1px;right:-1px;bottom:-1px;border:1.5px solid;pointer-events:none}
+.rp .jok::after{border-color:#0b8a43}.rp .jno::after{border-color:#d0341c}
+.rp th.tot{font-weight:800}.rp th.tot::after{border-width:2.5px}
+.rp .verdict.vok{border:2px solid #0b8a43;color:#0b8a43}.rp .verdict.vno{border:2px solid #d0341c;color:#d0341c}
+.rp .verdict span{color:#111}
+@media print{.rp .jok,.rp .jno,.rp .verdict{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .rp td{text-align:center}
 .rp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .rp .x{text-align:center;position:relative}
@@ -1204,11 +1210,11 @@ function render(){
 
 /* ---------- 리포트 ---------- */
 function report(r,withMemo){
-  const s=r.s,X=(p,t)=>p?`<td class="c">${t}</td>`:`<td class="x">${t}<svg class="dg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="100" y2="0" vector-effect="non-scaling-stroke"/></svg></td>`;
+  const s=r.s,X=(p,t)=>`<td class="c ${p?'jok':'jno'}">${t}</td>`;
   const gm=r.groups.find(g=>g.name==='전공기본이수과목'),ge=r.groups.find(g=>g.name==='교과교육과목');
   const sum=g=>g?`${g.cond.a?g.aOk+'개 영역, ':''}${g.cnt}과목, ${g.cr}학점`:'-';
   /* 표 맨 아래 합계 줄의 판정 칸: 충족이면 굵은 글씨·굵은 테두리 */
-  const TOT=p=>p?`<th class="tok">충족</th>`:X(false,'미충족');
+  const TOT=p=>`<th class="tot ${p?'jok':'jno'}">${p?'충족':'미충족'}</th>`;
   /* 표 제목 옆 괄호: 영역 수는 기준에 영역 조건이 없어도 함께 씀 */
   const hs=g=>g?` (${g.aOk}개 영역, ${g.cnt}과목, ${g.cr}학점)`:'';
   /* 종합 결과 표 맨 왼쪽에 연번 */
@@ -1234,7 +1240,7 @@ function report(r,withMemo){
    <tr><th>학번</th><td>${esc(s.id)}</td><th>성명</th><td>${esc(s.name)}</td></tr>
    <tr><th>학과</th><td>${esc(isSabeom(s)?s.dept:selTxt(s.dept,selDates(s).major))}</td><th>이중전공</th><td>${esc((noDual(s)?'':s.dual||'-'))}</td></tr>
    <tr><th>복수교직</th><td>${r.dual?esc(selTxt((noDual(s)?'-':s.dual||'-'),selDates(s).dual)):noDual(s)&&dualCnt(s.id)?'해당 없음 (이중전공 포기)':'해당 없음'}</td><th>심사 차수</th><td>${esc(pathParts().join(' '))}</td></tr></table>
-   <div class="verdict"><span>종합 판정</span><b>${r.all?'충족':'미충족'}</b></div></div>
+   <div class="verdict ${r.all?'vok':'vno'}"><span>종합 판정</span><b>${r.all?'충족':'미충족'}</b></div></div>
   <div class="sec"><h4>${N()}. 종합 결과</h4>
   ${NUM(`<table class="sum"><colgroup><col style="width:27%"><col><col><col style="width:11%"></colgroup><tr><th>구분</th><th>기준</th><th>이수 내역</th><th>판정</th></tr>
    <tr><td class="c">전공기본이수과목</td><td>${need(gm)}</td><td>${sum(gm)}</td>${X(gm&&gm.pass,gm&&gm.pass?'충족':'미충족')}</tr>

@@ -198,10 +198,8 @@ tr.sgover td{background:#DFE7FF!important;outline:2px dashed var(--ink2);outline
 .tg.seg>#m1.on,.tg.seg>#m2.on{background:var(--ink);color:var(--panel);font-weight:700}
 .tg.seg>#mSw{display:none}
 /* 성인지교육 판독 결과: 아래에서 올라오는 시트 */
-#sgpm.modal{align-items:flex-end;padding:0}
-#sgpm .mbox{max-width:1000px;max-height:78vh;border:0;border-radius:14px 14px 0 0!important;padding:10px 24px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:sheetUp .22s ease-out}
-#sgpm .grab{width:44px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 10px}
-@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+#sgpm .mbox{max-width:900px}
+.ico.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .mbox{background:var(--panel);border:1px solid var(--ink);width:100%;max-width:720px;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px}
 .mbox h2{font-size:16px;margin:0}
 .apage{scrollbar-width:none}.apage::-webkit-scrollbar{display:none}.apage .scroll{overflow:visible}
@@ -357,11 +355,10 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
     <div class="row" style="gap:6px"><input id="sgrId" list="sids" placeholder="학번" inputmode="numeric" style="width:130px" aria-label="학번"><span id="sgrName" class="hint" style="flex:1"></span><button class="pri" id="sgrSave">저장</button></div>
   </div>
 </div>
-<div class="modal" id="sgpm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="sgpmT"><div class="grab" aria-hidden="true"></div>
-  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 id="sgpmT"></h2><button id="sgpmX">닫기</button></div>
+<div class="modal" id="sgpm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="sgpmT">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 id="sgpmT"></h2><div class="row" style="gap:6px"><button class="ico pri" id="sgpmOk" aria-label="저장" title="저장"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3"/><path d="M8 21v-7h8v7"/></svg></button><button class="ico" id="sgpmX" aria-label="닫기" title="닫기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
   <p id="sgpmI" style="margin:0 0 10px;font-size:14px"></p>
   <div class="scroll"><table class="sgt"><thead><tr><th style="width:7%">반영</th><th style="width:9%">연도</th><th style="width:22%">구분</th><th>내용</th><th style="width:22%">결과</th></tr></thead><tbody id="sgpmB"></tbody></table></div>
-  <div class="row" style="margin-top:14px;justify-content:flex-end;gap:6px"><button id="sgpmNo">저장하지 않음</button><button class="pri" id="sgpmOk">저장</button></div>
 </div></div>
 <div class="modal" id="sgm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="sgmT" style="max-width:640px">
   <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 id="sgmT"></h2><button id="sgmX">닫기</button></div>
@@ -1654,7 +1651,7 @@ function sgpmDraw(){const P=SGP.pend;if(!P)return;const s=cur.master.find(x=>x.i
 $('#sgpmB').addEventListener('change',e=>{const P=SGP.pend;if(!P)return;const c=e.target.closest('[data-pi]'),k=e.target.closest('[data-pc]');
   if(c)P.items[+c.dataset.pi].ok=c.checked;if(k)P.items[+k.dataset.pc].cat=+k.value;sgpmDraw()});
 const sgpmClose=()=>{$('#sgpm').hidden=true;SGP.pend=null};
-$('#sgpmX').onclick=sgpmClose;$('#sgpm').addEventListener('click',e=>{if(e.target.id==='sgpm')sgpmClose()});$('#sgpmNo').onclick=sgpmClose;
+$('#sgpmX').onclick=sgpmClose;$('#sgpm').addEventListener('click',e=>{if(e.target.id==='sgpm')sgpmClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sgpm').hidden)sgpmClose()});
 $('#sgpmOk').onclick=()=>{const P=SGP.pend;if(!P)return;const id=P.id;
   cur.sgr[id]={items:P.items.map(x=>({d:x.d,t:x.t,ok:x.ok,...(x.cat!=null?{cat:x.cat}:{})})),at:stamp(true)};cur.cache.delete(id);persistWork();

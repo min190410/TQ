@@ -66,12 +66,12 @@ table.lst th,table.stu th{white-space:nowrap}
 @media(max-width:820px){.up{grid-template-columns:1fr}}
 .pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;margin:0 0 10px}
-.tcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto;padding:10px 12px;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--panel);text-align:left;cursor:pointer;min-width:0}
-.tcard b{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);font-weight:600}
-.tcard b i{display:none}
-.tcard span{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
-.tcard.has span{color:var(--ink2)}
-.tcard:hover{border-color:var(--line2)!important}
+.tcard{display:flex;align-items:center;justify-content:space-between;gap:6px;height:44px;padding:0 12px;border:1px dashed var(--line2)!important;border-radius:8px!important;background:var(--panel);cursor:pointer;min-width:0}
+.tcard b{font-size:14px;color:var(--ink3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcard .tdot{width:14px;height:14px;border-radius:50%;border:1.5px dashed var(--line2);flex:none}
+.tcard .tck{flex:none;color:var(--ink2)}
+.tcard.has{border-style:solid!important;border-color:var(--line2)!important}.tcard.has b{color:var(--ink)}
+.tcard:hover{border-color:var(--ink3)!important}
 .tcard.on{background:var(--pt);border-color:var(--ink2)!important}.tcard.on b{color:var(--ink);font-weight:700}
 .upbar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 .lnk{display:inline-flex;align-items:center;gap:5px;border:0!important;background:none!important;color:var(--ink2);padding:0 4px;height:32px;font-size:13.5px}
@@ -1305,7 +1305,7 @@ function render(){
   $('#dest').textContent=`저장 위치: ${[ROOT,...pathParts(),TYPES.find(x=>x[0]===typ)[1]].join(' / ')}`;$('#dest').hidden=!(G.on||G.preview);
   /* 데이터 종류 카드: 이 차수에 마지막으로 올린 시각과 건수 */
   $('#types').innerHTML=TYPES.map(([k,l,sh])=>{const h=cur.hist.find(x=>x.type===l||(k==='master'&&x.type==='예시 데이터'));
-    return`<button class="tcard ${k===typ?'on':''} ${h?'has':''}" data-t="${k}" title="${l}" aria-pressed="${k===typ}"><b>${sh}${h?'<i aria-hidden="true"></i>':''}</b><span>${h?`${h.n.toLocaleString()}건 · ${esc(h.at)}`:'&nbsp;'}</span></button>`}).join('');
+    return`<button class="tcard ${k===typ?'on':''} ${h?'has':''}" data-t="${k}" title="${l}${h?' · 올림':' · 아직 안 올림'}" aria-pressed="${k===typ}"><b>${sh}</b>${h?'<svg class="tck" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<span class="tdot" aria-hidden="true"></span>'}</button>`}).join('');
   $('#dropT').textContent=`${TYPES.find(x=>x[0]===typ)[1]} 올리기`;
   if(!condList().some(c=>c[0]===cond))cond='all';
   $('#conds').innerHTML=condList().map(([k,l])=>`<button class="pill ${k===cond?'on':''}" data-c="${k}">${l}</button>`).join('');

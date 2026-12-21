@@ -68,7 +68,7 @@ table.lst th,table.stu th{white-space:nowrap}
 #types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;margin:0 0 10px}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:auto;padding:10px 12px;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--panel);text-align:left;cursor:pointer;min-width:0}
 .tcard b{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);font-weight:600}
-.tcard b i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.tcard b i{display:none}
 .tcard span{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
 .tcard.has span{color:var(--ink2)}
 .tcard:hover{border-color:var(--line2)!important}
@@ -178,6 +178,7 @@ tr.sgover td{background:#DFE7FF!important;outline:2px dashed var(--ink2);outline
 #conds .pill{border:0!important;border-radius:6px!important;height:30px;padding:0 10px;background:none;font-size:13.5px;color:var(--ink2);white-space:nowrap;flex:1 0 auto}
 .tl.tlg{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:center}
 .tl.tlg>.row{justify-content:flex-end}
+.tl.tlg .qi{flex:none!important;width:150px!important}
 @media(max-width:820px){.tl.tlg{grid-template-columns:1fr}}
 #conds .pill.on{background:var(--pt);color:var(--ink);font-weight:700}.tl .pill{padding:0 9px;font-size:13px}.tl .row{gap:6px}
 @media(min-width:1120px){.tl,.tl .pills,.tl .row{flex-wrap:nowrap}}

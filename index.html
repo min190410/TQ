@@ -193,6 +193,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 button.gear{width:38px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .bar .gear{border:0;background:none;color:var(--ink2)}
 .bar .gear:hover{color:var(--ink);background:var(--soft)}
+.rmbox{max-width:880px;max-height:calc(100vh - 32px);overflow:auto}
+.rmc h3{font-size:15px;margin:14px 0 6px}
+.rmc p{font-size:13.5px;color:var(--ink2);margin:0 0 10px;line-height:1.6}
+.rmt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+.rmt th,.rmt td{border:1px solid var(--line2);padding:9px 10px;vertical-align:middle;line-height:1.6}
+.rmt th{background:var(--soft);font-weight:700;text-align:left}
+.rmt td:first-child{font-weight:700}
+.rmp{white-space:nowrap}
+.rmp+.rmp::before{content:'›';margin:0 6px;color:var(--ink3);font-weight:700}
 .hmbox{max-width:880px;height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
 .hmw textarea{min-height:88px}
 .hmbar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
@@ -248,7 +257,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
 </div></div>
 <header>
   <div class="bar">
-    <div><button id="admBtn" class="gear" hidden aria-label="설정" title="설정 (기준표·판정 조건)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="hmBtn" class="gear" hidden aria-label="히스토리 메모" title="히스토리 메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l4 4v14H6z"/><path d="M16 3v4h4"/><path d="M9 11h7M9 15h7M9 19h4"/><path d="M3 6v15"/></svg></button></div>
+    <div><button id="admBtn" class="gear" hidden aria-label="설정" title="설정 (기준표·판정 조건)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="hmBtn" class="gear" hidden aria-label="히스토리 메모" title="히스토리 메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l4 4v14H6z"/><path d="M16 3v4h4"/><path d="M9 11h7M9 15h7M9 19h4"/><path d="M3 6v15"/></svg></button><button id="rmBtn" class="gear" hidden aria-label="담당자용 설명서" title="담당자용 설명서"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 12h5"/></svg></button></div>
     <h1 class="ttl wait"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
     <div class="hr"><div class="tg"><button id="m1" class="on">심사</button><button id="mSw" role="switch" aria-checked="false" aria-label="심사 / 결과 전환"><i></i></button><button id="m2">결과</button></div></div>
   </div>
@@ -349,6 +358,21 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
   <textarea id="mmB" placeholder="본문" aria-label="본문" style="min-height:220px"></textarea>
   <div class="msg" id="mmM" role="status"></div>
   <div class="row" style="margin-top:10px;justify-content:flex-end"><button class="pri" id="mmGo">Gmail 임시보관함에 만들기</button></div>
+</div></div>
+<div class="modal" id="rm" hidden><div class="mbox rmbox" role="dialog" aria-modal="true" aria-labelledby="rmT">
+  <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 id="rmT">담당자용 설명서</h2><button id="rmX">닫기</button></div>
+  <div class="rmc">
+    <h3>1. 데이터 가져오는 곳</h3>
+    <p>심사에 쓰는 엑셀 네 가지를 아래 경로에서 내려받아 '데이터 업로드'의 같은 이름 탭에 올림.</p>
+    <table class="rmt">
+      <colgroup><col style="width:14%"><col><col style="width:24%"></colgroup>
+      <tr><th>탭</th><th>메뉴 경로</th><th>내려받을 파일</th></tr>
+      <tr><td>종합</td><td><span class="rmp">학적</span><span class="rmp">교직관리</span><span class="rmp">이수자관련출력</span><span class="rmp">교직이수자자격대장(졸예) / (졸확)</span></td><td>로우데이터 엑셀</td></tr>
+      <tr><td>졸업사정</td><td><span class="rmp">졸업사정 판정앱</span><span class="rmp">선택 학생 조회</span><span class="rmp">학번 엑셀 업로드</span></td><td>전체 결과 엑셀</td></tr>
+      <tr><td>복수교직</td><td><span class="rmp">학적</span><span class="rmp">교직관리</span><span class="rmp">이수자관련출력</span><span class="rmp">교직이수중 재학생명단</span></td><td>로우데이터 엑셀</td></tr>
+      <tr><td>교과목</td><td><span class="rmp">성적</span><span class="rmp">정기시험관리</span><span class="rmp">성적취득자료</span><span class="rmp">과목별 취득성적(졸업자제외)</span></td><td>로우데이터 엑셀</td></tr>
+    </table>
+  </div>
 </div></div>
 <div class="modal" id="hm" hidden><div class="mbox hmbox" role="dialog" aria-modal="true" aria-labelledby="hmT">
   <div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 id="hmT">히스토리 메모</h2><button id="hmX">닫기</button></div>
@@ -1724,6 +1748,10 @@ $('#hmBtn').onclick=async()=>{$('#hm').hidden=false;$('#hmM').textContent='';$('
   if(!HM.items){$('#hmL').innerHTML='<p class="hint" style="padding:16px 2px">불러오는 중…</p>';try{await hmLoad()}catch(e){$('#hmM').className='msg err';$('#hmM').textContent='메모를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.';$('#hmL').innerHTML='';return}}
   hmDraw();$('#hmIn').focus()};
 $('#hmX').onclick=()=>{$('#hm').hidden=true};
+/* 담당자용 설명서: 화면에 고정된 안내(드라이브 저장 없음) */
+$('#rmBtn').onclick=()=>{$('#rm').hidden=false};$('#rmX').onclick=()=>{$('#rm').hidden=true};
+$('#rm').addEventListener('click',e=>{if(e.target.id==='rm')$('#rm').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rm').hidden)$('#rm').hidden=true});
 $('#hm').addEventListener('click',e=>{if(e.target.id==='hm')$('#hm').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#hm').hidden)$('#hm').hidden=true});
 $('#hmQ').addEventListener('input',hmDraw);$('#hmK').onchange=hmDraw;$('#hmPinOnly').onchange=hmDraw;$('#hmCancel').onclick=hmReset;
@@ -1762,7 +1790,7 @@ async function useToken(tok,exp){
   G.token=tok;G.exp=exp;G.email=u.email;G.on=true;try{sessionStorage.setItem('gtok',JSON.stringify({tok,exp}))}catch(e){}
   $('#who').textContent=u.email;$('#relog').hidden=true;subShow();schedExt()}
 async function enter(){
-  const done=()=>{$('#gate').hidden=true;$('.ttl').classList.remove('wait');$('#admBtn').hidden=false;$('#hmBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
+  const done=()=>{$('#gate').hidden=true;$('.ttl').classList.remove('wait');$('#admBtn').hidden=false;$('#hmBtn').hidden=false;$('#rmBtn').hidden=false;if($('#sgr').hidden)$('#sgrFab').hidden=false;$('#sample').hidden=G.on;$('#logout').hidden=!G.on};
   if(G.on){
     /* 마지막 작업 차수를 먼저 띄우고, 화면 상태·작업 데이터를 동시에 불러온 뒤에 화면을 엶 */
     gateMsg('마지막 작업을 불러오는 중…');$('#gIn').hidden=true;

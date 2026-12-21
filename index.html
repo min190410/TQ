@@ -193,6 +193,15 @@ tr.sgover td{background:#DFE7FF!important;outline:2px dashed var(--ink2);outline
 .sgv{height:auto;padding:2px 8px;border:1px solid var(--line2);background:var(--panel);font-size:13px}.sgv:hover{border-color:var(--ink)}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
+.tg.seg{gap:0;border:1px solid var(--ink);border-radius:8px!important;padding:2px;background:var(--panel)}
+.tg.seg>#m1,.tg.seg>#m2{height:30px;padding:0 18px;border-radius:6px!important;font-size:14px;color:var(--ink2);font-weight:500}
+.tg.seg>#m1.on,.tg.seg>#m2.on{background:var(--ink);color:var(--panel);font-weight:700}
+.tg.seg>#mSw{display:none}
+/* 성인지교육 판독 결과: 아래에서 올라오는 시트 */
+#sgpm.modal{align-items:flex-end;padding:0}
+#sgpm .mbox{max-width:1000px;max-height:78vh;border:0;border-radius:14px 14px 0 0!important;padding:10px 24px 18px;box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:sheetUp .22s ease-out}
+#sgpm .grab{width:44px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 10px}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
 .mbox{background:var(--panel);border:1px solid var(--ink);width:100%;max-width:720px;max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px}
 .mbox h2{font-size:16px;margin:0}
 .apage{scrollbar-width:none}.apage::-webkit-scrollbar{display:none}.apage .scroll{overflow:visible}
@@ -272,7 +281,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
   <div class="bar">
     <div><button id="admBtn" class="gear" hidden aria-label="설정" title="설정 (기준표·판정 조건)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="hmBtn" class="gear" hidden aria-label="히스토리 메모" title="히스토리 메모"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l4 4v14H6z"/><path d="M16 3v4h4"/><path d="M9 11h7M9 15h7M9 19h4"/><path d="M3 6v15"/></svg></button><button id="rmBtn" class="gear rmb" hidden aria-label="README 담당자용 설명서" title="담당자용 설명서">README</button></div>
     <h1 class="ttl wait"><input id="yr" class="yr" inputmode="numeric" maxlength="4" aria-label="연도"><span>년도</span><select id="sem" aria-label="학기"><option value="1학기">1</option><option value="2학기">2</option></select><span>학기 교원자격증 취득 심사</span></h1>
-    <div class="hr"><div class="tg"><button id="m1" class="on">심사</button><button id="mSw" role="switch" aria-checked="false" aria-label="심사 / 결과 전환"><i></i></button><button id="m2">결과</button></div></div>
+    <div class="hr"><div class="tg seg" role="group" aria-label="심사 / 결과"><button id="m1" class="on">심사</button><button id="m2">결과</button><button id="mSw" hidden tabindex="-1" aria-hidden="true"></button></div></div>
   </div>
   <div class="sub" id="subBar" hidden>
     <b id="path" hidden></b>
@@ -348,7 +357,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
     <div class="row" style="gap:6px"><input id="sgrId" list="sids" placeholder="학번" inputmode="numeric" style="width:130px" aria-label="학번"><span id="sgrName" class="hint" style="flex:1"></span><button class="pri" id="sgrSave">저장</button></div>
   </div>
 </div>
-<div class="modal" id="sgpm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="sgpmT" style="max-width:820px">
+<div class="modal" id="sgpm" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="sgpmT"><div class="grab" aria-hidden="true"></div>
   <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 id="sgpmT"></h2><button id="sgpmX">닫기</button></div>
   <p id="sgpmI" style="margin:0 0 10px;font-size:14px"></p>
   <div class="scroll"><table class="sgt"><thead><tr><th style="width:7%">반영</th><th style="width:9%">연도</th><th style="width:22%">구분</th><th>내용</th><th style="width:22%">결과</th></tr></thead><tbody id="sgpmB"></tbody></table></div>
@@ -1362,7 +1371,7 @@ function showStudent(id,quiet){
   $('#memoAt').textContent=m.at?`마지막 저장 ${m.at}`:'';
   $('#memoPrev').hidden=true;
 }
-function setMode(n){mode=n;persistUI();$('#v1').hidden=n!==1;$('#v2').hidden=n!==2;$('#m1').classList.toggle('on',n===1);$('#m2').classList.toggle('on',n===2);$('#mSw').setAttribute('aria-checked',n===2);if(n===2)showStudent(curId,true);else renderList()}
+function setMode(n){mode=n;persistUI();$('#v1').hidden=n!==1;$('#v2').hidden=n!==2;$('#m1').classList.toggle('on',n===1);$('#m2').classList.toggle('on',n===2);$('#m1').setAttribute('aria-pressed',n===1);$('#m2').setAttribute('aria-pressed',n===2);if(n===2)showStudent(curId,true);else renderList()}
 /* 프린트: A4 한 쪽(복수교직은 쪽마다)을 채우도록 글자·칸 크기를 맞춤 */
 const PAGE_H=1012;
 function fitPage(els){
@@ -1639,13 +1648,13 @@ function sgpmDraw(){const P=SGP.pend;if(!P)return;const s=cur.master.find(x=>x.i
   $('#sgpmT').textContent=`성인지교육 판독 결과 — ${s.name}(${s.id})`;
   $('#sgpmI').innerHTML=`인정 <b>${sc.n}회</b> / 기준 ${nd===0?'이수 의무 없음':nd+'회'} <span class="tag ${sc.n>=nd?'t-ok':'t-no'}">${sc.n>=nd?'충족':'미충족'}</span>`;
   $('#sgpmB').innerHTML=sc.items.map(x=>{const it=P.items[x.ci];return`<tr class="${x.ok?'':(x.st==='분류 확인 필요'||x.st==='이수 연도 모름')?'bad':''}">
-    <td class="c"><input type="checkbox" data-pi="${x.ci}" ${it.ok!==false?'checked':''} aria-label="반영"></td><td class="c">${x.y??'-'}</td>
+    <td class="c"><input type="checkbox" data-pi="${x.ci}" ${x.ok?'checked':''} ${!x.ok&&it.ok!==false?'disabled':''} aria-label="반영"></td><td class="c">${x.y??'-'}</td>
     <td><select data-pc="${x.ci}" aria-label="구분">${[1,2,3,4,0].map(k=>`<option value="${k}"${k===x.cat?' selected':''}>${esc(SGCAT[k])}</option>`).join('')}</select></td>
     <td>${esc(x.t)}${x.d?`<div class="hint" style="font-size:12px">${esc(fdate(x.d))}</div>`:''}</td><td class="c">${x.ok?'<b>인정</b>':esc(x.st)}</td></tr>`}).join('')||'<tr><td colspan="5" class="hint">읽은 줄이 없어요.</td></tr>'}
 $('#sgpmB').addEventListener('change',e=>{const P=SGP.pend;if(!P)return;const c=e.target.closest('[data-pi]'),k=e.target.closest('[data-pc]');
   if(c)P.items[+c.dataset.pi].ok=c.checked;if(k)P.items[+k.dataset.pc].cat=+k.value;sgpmDraw()});
 const sgpmClose=()=>{$('#sgpm').hidden=true;SGP.pend=null};
-$('#sgpmX').onclick=sgpmClose;$('#sgpmNo').onclick=sgpmClose;
+$('#sgpmX').onclick=sgpmClose;$('#sgpm').addEventListener('click',e=>{if(e.target.id==='sgpm')sgpmClose()});$('#sgpmNo').onclick=sgpmClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sgpm').hidden)sgpmClose()});
 $('#sgpmOk').onclick=()=>{const P=SGP.pend;if(!P)return;const id=P.id;
   cur.sgr[id]={items:P.items.map(x=>({d:x.d,t:x.t,ok:x.ok,...(x.cat!=null?{cat:x.cat}:{})})),at:stamp(true)};cur.cache.delete(id);persistWork();

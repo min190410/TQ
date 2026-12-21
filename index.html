@@ -245,6 +245,14 @@ button.gear{width:38px;height:38px;padding:0;display:inline-flex;align-items:cen
 .md th,.md td{border:1px solid #d1d9e0;padding:6px 13px;line-height:1.9}
 .md th{font-weight:600;text-align:left;background:#f6f8fa}
 .md tbody tr:nth-child(2n){background:#f6f8fa}
+.md h2{scroll-margin-top:56px}
+.md ul,.md ol{margin:0 0 16px;padding-left:2em}
+.md li{margin:.25em 0}
+.md li>ul{margin:.25em 0 0}
+.md blockquote{margin:0 0 16px;padding:0 1em;color:#59636e;border-left:.25em solid #d1d9e0}
+.md a{color:#0969da;text-decoration:none}.md a:hover{text-decoration:underline}
+.md .toc{columns:2;column-gap:32px}
+.md td:first-child{white-space:nowrap}
 .hmbox{max-width:880px;height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden}
 .hmw textarea{min-height:88px}
 .hmbar{display:flex;align-items:center;gap:8px;margin-top:14px;padding:10px 0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2)}
@@ -418,18 +426,140 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
   <div class="rmhead"><span class="rmfile"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"/></svg>README.md</span><button id="rmX">닫기</button></div>
   <article class="md">
     <h1>교원자격증 취득 심사</h1>
-    <p>학사종합지원센터 교원자격증 취득 심사 담당자용 설명서.</p>
-    <h2>데이터 가져오는 곳</h2>
-    <p>심사에 쓰는 엑셀 네 가지를 아래 경로에서 내려받아 <b>데이터 업로드</b>의 같은 이름 탭에 올림.</p>
+    <p>학사종합지원센터 교원자격증 취득 심사 담당자용 설명서. 학기마다 졸업 예정자의 교원자격증 취득 요건을 확인하고, 학생별 심사 결과 리포트를 만드는 사이트임.</p>
+    <blockquote>학생 데이터는 담당 구글 계정의 드라이브에만 저장되고, 사이트는 구글 외 다른 곳으로 데이터를 보내지 않음.</blockquote>
+
+    <h2>목차</h2>
+    <ol class="toc">
+      <li><a href="#rm-start">시작하기</a></li>
+      <li><a href="#rm-src">데이터 가져오는 곳</a></li>
+      <li><a href="#rm-flow">학기 심사 순서</a></li>
+      <li><a href="#rm-cond">조건별 조회</a></li>
+      <li><a href="#rm-sg">성인지교육 판독</a></li>
+      <li><a href="#rm-rep">리포트</a></li>
+      <li><a href="#rm-rule">판정 규칙</a></li>
+      <li><a href="#rm-set">설정(기준표 관리)</a></li>
+      <li><a href="#rm-memo">히스토리 메모</a></li>
+      <li><a href="#rm-hand">인수인계</a></li>
+    </ol>
+
+    <h2 id="rm-start">1. 시작하기</h2>
+    <ul>
+      <li>사이트 주소: <code>https://min190410.github.io/TQ/</code></li>
+      <li>로그인: 허용된 담당 구글 계정으로만 로그인할 수 있음. 다른 계정은 들어올 수 없음.</li>
+      <li>저장 위치: 드라이브 <code>교원자격증 심사</code> › <code>연도</code> › <code>학기</code> 폴더에 차수별로 저장됨. 올린 원본 엑셀도 같은 폴더에 종류별로 보관됨.</li>
+      <li>화면 위쪽 <b>연도·학기</b>로 심사 차수를 고름. 다시 접속하면 마지막으로 작업한 차수가 열림.</li>
+      <li>오른쪽 위 <b>심사 | 결과</b>: 심사는 데이터 업로드와 조건별 조회 화면, 결과는 학생별 리포트 화면임.</li>
+    </ul>
+
+    <h2 id="rm-src">2. 데이터 가져오는 곳</h2>
+    <p>아래 경로에서 내려받은 엑셀을 <b>데이터 업로드</b>의 같은 이름 카드를 고른 뒤 올림.</p>
     <table>
-      <thead><tr><th>탭</th><th>메뉴 경로</th><th>내려받을 파일</th></tr></thead>
+      <thead><tr><th>카드</th><th>메뉴 경로</th><th>내려받을 파일</th></tr></thead>
       <tbody>
       <tr><td><b>종합</b></td><td><code>학적</code> › <code>교직관리</code> › <code>이수자관련출력</code> › <code>교직이수자자격대장(졸예) / (졸확)</code></td><td>로우데이터 엑셀</td></tr>
       <tr><td><b>졸업사정</b></td><td><code>졸업사정 판정앱</code> › <code>선택 학생 조회</code> › <code>학번 엑셀 업로드</code></td><td>전체 결과 엑셀</td></tr>
       <tr><td><b>복수교직</b></td><td><code>학적</code> › <code>교직관리</code> › <code>이수자관련출력</code> › <code>교직이수중 재학생명단</code></td><td>로우데이터 엑셀</td></tr>
       <tr><td><b>교과목</b></td><td><code>성적</code> › <code>정기시험관리</code> › <code>성적취득자료</code> › <code>과목별 취득성적(졸업자제외)</code></td><td>로우데이터 엑셀</td></tr>
+      <tr><td><b>무시험 서류 3종</b></td><td>무시험검정 서류 접수 기록(양식 다운로드 참고)</td><td>접수 기록 엑셀</td></tr>
       </tbody>
     </table>
+    <ul>
+      <li>복수교직 명단은 학번 오른쪽에 <code>선발일자</code> 열을 넣어 올림. 리포트에 선발일이 표시됨.</li>
+      <li>각 카드의 <b>양식 다운로드</b>로 열 이름을 확인할 수 있음.</li>
+    </ul>
+
+    <h2 id="rm-flow">3. 학기 심사 순서</h2>
+    <ol>
+      <li>연도·학기를 고름.</li>
+      <li><b>종합</b>을 가장 먼저 올림. 다른 데이터는 종합에 있는 학생만 담김.</li>
+      <li><b>졸업사정 → 복수교직 → 교과목</b> 순으로 올림.</li>
+      <li>무시험 서류 3종은 접수 기록 엑셀을 올리거나, 리포트 위쪽 <b>제출일</b> 칸·조건별 조회 표에 직접 <code>yymmdd</code>로 입력함.</li>
+      <li>성인지교육은 조건별 조회 <b>성인지교육</b> 탭에서 캡처로 판독함(5장).</li>
+      <li>조건별 조회에서 <b>확인 필요</b>를 모두 처리한 뒤 결과 화면에서 리포트를 출력함.</li>
+    </ol>
+    <table>
+      <thead><tr><th>올리는 방식</th><th>쓰는 경우</th></tr></thead>
+      <tbody>
+      <tr><td><b>기존 데이터 변경</b></td><td>그 종류의 데이터를 새 파일로 통째로 바꿈. 보통 이것을 씀.</td></tr>
+      <tr><td><b>기존 데이터에 추가</b></td><td>파일을 나눠 받았을 때 기존 데이터에 이어 붙임.</td></tr>
+      </tbody>
+    </table>
+    <p>잘못 올린 파일은 오른쪽 업로드 기록에서 <b>X</b>로 지우면 남은 기록으로 데이터를 다시 정리함. 드라이브의 원본 파일은 지워지지 않음.</p>
+
+    <h2 id="rm-cond">4. 조건별 조회</h2>
+    <ul>
+      <li>탭: 종합 판정, 전공 과목, 이중 과목, 교직 과목, 성적 기준, 인적성 검사, 응급처치·CPR, 성인지교육, 무시험 서류 3종. 설정에서 추가한 조건도 탭으로 붙음.</li>
+      <li>위쪽 숫자 칸: 졸업예정자 · 대상 · 충족 · 미비 · 확인 필요. 칸을 누르면 그 학생만 걸러짐.</li>
+      <li>열 제목 옆 <b>▼</b>: 엑셀처럼 값을 골라 거름. 종합 판정의 이수 현황은 미비 항목으로 거를 수 있음.</li>
+      <li><b>확인 필요</b> 건수를 누르면 무엇이 문제인지 나옴. 확인 후 <b>승인</b>하면 목록에서 빠지고, 승인 취소도 할 수 있음.</li>
+      <li>메일 아이콘: 미비 학생에게 보낼 확인 메일을 담당 계정 지메일 <b>임시보관함</b>에 만듦(바로 보내지 않음).</li>
+      <li>엑셀 아이콘: 지금 보이는 목록을 엑셀로 저장하고 드라이브 <code>판정 결과·메모</code> 폴더에도 보관함.</li>
+      <li>학번을 누르면 그 학생 리포트가 열림. 학번은 끌어 선택해 복사할 수 있음.</li>
+    </ul>
+
+    <h2 id="rm-sg">5. 성인지교육 판독</h2>
+    <ol>
+      <li>조건별 조회 <b>성인지교육</b> 탭에서 학생 행을 클릭해 고름(회색 표시).</li>
+      <li>학생의 성인지교육 이수 내역 화면을 캡처한 뒤 <code>Ctrl+V</code>. 또는 캡처 이미지 파일을 그 행에 끌어다 놓음.</li>
+      <li>판독 결과 창에서 확인함.
+        <ul>
+          <li><b>반영</b>: 결과가 '인정'인 줄만 체크됨. 체크를 빼면 그 줄을 빼고 다시 계산함.</li>
+          <li><b>구분</b>: 잘못 분류된 줄은 교직과목 · 교대원 특강 · 사범대 성인지교육 · 인권센터·성평등센터 중에서 다시 고름.</li>
+        </ul>
+      </li>
+      <li>저장 아이콘을 누르면 저장됨. X나 Esc는 저장하지 않고 닫음.</li>
+    </ol>
+    <ul>
+      <li>이수 현황 버튼(예: 4회 인정 / 기준 4회)을 누르면 저장된 결과를 볼 수 있음. <b>새로고침 아이콘</b>은 다시 판독, <b>휴지통 아이콘</b>은 기존 내역 지우기임.</li>
+      <li>캡처 이미지는 브라우저 안에서만 읽고 어디에도 저장하지 않음.</li>
+    </ul>
+
+    <h2 id="rm-rep">6. 리포트</h2>
+    <ul>
+      <li>오른쪽 위 <b>결과</b> 또는 학번을 누르면 학생별 <b>교원자격증 취득 심사 결과</b>가 나옴.</li>
+      <li>구성: 학생 정보 → 1. 종합 결과 → 전공기본이수과목 → 교과교육과목 → (복수교직이면 이중전공 표) → 교직과목 → 부족 및 확인 필요 사항(있을 때만).</li>
+      <li>판정 색: 충족은 녹색, 미충족은 빨간색. 표 제목 옆 괄호의 형광펜도 같은 뜻임.</li>
+      <li>프린트하면 A4 한 쪽(복수교직은 쪽마다)에 맞춰 글자 크기가 조정됨.</li>
+    </ul>
+
+    <h2 id="rm-rule">7. 판정 규칙</h2>
+    <table>
+      <thead><tr><th>항목</th><th>규칙</th></tr></thead>
+      <tbody>
+      <tr><td><b>교과목</b></td><td>기준표에 있는 과목만 인정함. 기준표에 없으면 인정하지 않음. 이수구분은 1전공(10)·이중전공(15)·교직(60)만 봄.</td></tr>
+      <tr><td><b>짝 과목</b></td><td>짝 과목을 모두 들어야 그 영역을 이수로 인정함. 한 과목만 들었으면 영역은 미이수지만 과목 수·학점은 합계에 넣음.</td></tr>
+      <tr><td><b>복수교직</b></td><td>사범대학 학생은 명단에 있으면, 사범대학 외 학생은 명단에 두 번 있으면 이중전공 교과목을 확인함. 날짜가 빠른 쪽이 1전공, 늦은 쪽이 이중전공 선발일임.</td></tr>
+      <tr><td><b>이중전공 포기</b></td><td>이중전공 칸이 <code>* * *</code>이면 포기로 보고 이중전공 교과목을 확인하지 않음.</td></tr>
+      <tr><td><b>교직과목</b></td><td>교직이론·교직소양·교육실습 영역별 과목 수·학점과 필수 과목, 교직 총 학점을 모두 확인함.</td></tr>
+      <tr><td><b>응급처치·CPR</b></td><td>종합 데이터 CPR 칸의 날짜 수를 횟수로 셈. 리포트에는 <code>2회(2025.12.23, 2026.04.28)</code>처럼 표시함.</td></tr>
+      <tr><td><b>무시험 서류 3종</b></td><td>무시험검정원서·약물중독 검사·성범죄 경력조회는 한 번에 제출함. 제출일 하나로 세 항목이 함께 충족됨.</td></tr>
+      </tbody>
+    </table>
+    <p>학번 구간별 기준(성적, 인적성, CPR, 성인지교육 횟수 등)은 설정의 <b>판정 조건</b>에서 확인·수정함.</p>
+
+    <h2 id="rm-set">8. 설정(기준표 관리)</h2>
+    <ul>
+      <li>왼쪽 위 <b>톱니바퀴</b>를 누르면 설정 화면이 열림.</li>
+      <li><b>기준표</b>: 왼쪽 목록에서 학과(맨 위는 교직 기준인 <b>교육학</b>)를 고르면 학번 구간별 기준표가 표로 나옴.</li>
+      <li><b>편집</b>을 누르면 칸을 바로 고칠 수 있음. 되돌리기·취소·저장 버튼으로 마무리함.</li>
+      <li>엑셀로 내려받아 고친 뒤 다시 올려도 됨. 올린 뒤 확인하고 <b>저장</b>을 눌러야 반영됨.</li>
+      <li><b>판정 조건</b>: 성적·인적성·CPR·성인지교육·무시험 서류 3종의 학번별 기준과 판정 여부, 직접 추가한 조건을 관리함.</li>
+    </ul>
+
+    <h2 id="rm-memo">9. 히스토리 메모</h2>
+    <ul>
+      <li>오른쪽 아래 둥근 버튼. 업무 경과, 결정 사항, 다음 담당자에게 남길 내용을 적음.</li>
+      <li>메모마다 작성 시각과 차수가 붙음. 검색, 차수 선택, 고정(맨 위에 모아 둠)을 쓸 수 있음.</li>
+      <li>드라이브 <code>교원자격증 심사/히스토리메모.json</code>에 모든 차수 메모가 함께 저장됨.</li>
+    </ul>
+
+    <h2 id="rm-hand">10. 인수인계</h2>
+    <ul>
+      <li>다음 담당자에게 <b>담당 구글 계정</b>과 <b>사이트 주소</b>를 넘기면 그대로 이어서 쓸 수 있음. 모든 데이터·설정·메모는 그 계정 드라이브에 있음.</li>
+      <li>업무 경과는 히스토리 메모에 남겨 두면 다음 담당자가 차수별로 볼 수 있음.</li>
+      <li>사이트 기능을 고칠 때는 깃허브 저장소의 <code>index.html</code>을 수정함.</li>
+    </ul>
   </article>
 </div></div>
 <div class="modal" id="hm" hidden><div class="mbox hmbox" role="dialog" aria-modal="true" aria-labelledby="hmT">

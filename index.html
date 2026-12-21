@@ -171,7 +171,12 @@ tr.sgover td{background:#DFE7FF!important;outline:2px dashed var(--ink2);outline
 }
 @media(max-width:600px){.rp{padding:16px 12px}.rp .top{flex-direction:column}.rp .verdict{width:auto;padding:8px}.bar h1{width:100%}}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
-.tl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}.tl .pills{margin:0;gap:4px}.tl .pill{padding:0 9px;font-size:13px}.tl .row{gap:6px}
+.tl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}.tl .pills{margin:0;gap:4px}
+/* 조건별 조회 탭: 세그먼트 버튼 */
+#conds{display:inline-flex!important;flex:0 1 auto!important;gap:0!important;border:1px solid var(--line2);border-radius:8px!important;padding:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#conds::-webkit-scrollbar{display:none}
+#conds .pill{border:0!important;border-radius:6px!important;height:30px;padding:0 12px;background:none;font-size:13.5px;color:var(--ink2);white-space:nowrap;flex:none}
+#conds .pill.on{background:var(--pt);color:var(--ink);font-weight:700}.tl .pill{padding:0 9px;font-size:13px}.tl .row{gap:6px}
 @media(min-width:1120px){.tl,.tl .pills,.tl .row{flex-wrap:nowrap}}
 .ntd{display:flex;gap:6px;align-items:center}.ntd input{width:92px;height:24px;padding:0 4px;font-size:13px;text-align:center}.ntd input.bad{border-color:var(--brick)}.ntd span{font-size:13px;color:var(--ink2);white-space:nowrap}
 .sgc{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:14px}.sgc input{width:18px;height:18px;margin:0}
@@ -1296,7 +1301,7 @@ function render(){
   $('#dest').textContent=`저장 위치: ${[ROOT,...pathParts(),TYPES.find(x=>x[0]===typ)[1]].join(' / ')}`;$('#dest').hidden=!(G.on||G.preview);
   /* 데이터 종류 카드: 이 차수에 마지막으로 올린 시각과 건수 */
   $('#types').innerHTML=TYPES.map(([k,l,sh])=>{const h=cur.hist.find(x=>x.type===l||(k==='master'&&x.type==='예시 데이터'));
-    return`<button class="tcard ${k===typ?'on':''} ${h?'has':''}" data-t="${k}" title="${l}" aria-pressed="${k===typ}"><b>${sh}${h?'<i aria-hidden="true"></i>':''}</b><span>${h?`${h.n.toLocaleString()}건 · ${esc(h.at)}`:'아직 없음'}</span></button>`}).join('');
+    return`<button class="tcard ${k===typ?'on':''} ${h?'has':''}" data-t="${k}" title="${l}" aria-pressed="${k===typ}"><b>${sh}${h?'<i aria-hidden="true"></i>':''}</b><span>${h?`${h.n.toLocaleString()}건 · ${esc(h.at)}`:'&nbsp;'}</span></button>`}).join('');
   $('#dropT').textContent=`${TYPES.find(x=>x[0]===typ)[1]} 올리기`;
   if(!condList().some(c=>c[0]===cond))cond='all';
   $('#conds').innerHTML=condList().map(([k,l])=>`<button class="pill ${k===cond?'on':''}" data-c="${k}">${l}</button>`).join('');

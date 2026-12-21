@@ -838,13 +838,31 @@ async function switchKey(){
   snapUI();
   const k=key();curKey=k;if(G.on)LS.set('tqLast',{yr:y,sem:$('#sem').value,at:Date.now()});
   $('#path').textContent=pathParts().join(' / ');
-  if(G.on){say('드라이브에서 불러오는 중…');cur=await loadKey(k);say('드라이브와 연결됨')}
+  if(G.on){say('드라이브에서 불러오는 중…');cur=await loadKey(k);say('드라이브와 연결됨');backfillCpr(k)}
   else{ST[k]=ST[k]||blank();cur=ST[k]}
   const u=UIK[k]||{};cond=u.cond||'all';typ=u.typ||'master';curId=u.curId||null;FL=Object.assign({dept:null,pass:null,chk:null,gc:null,sc:null,st:null},u.fl||{});SFL=Object.assign({col:null,dept:null,pass:null,chk:null},u.sfl||{});delete FL.grad;delete SFL.grad;$('#q').value=u.q||'';
   render();renderList();
   setMode(u.mode===2?2:1);
 }
 
+/* CPR 날짜 채우기: CPR 날짜(cprRaw)를 저장하기 전에 올린 종합 데이터는 날짜가 없음.
+   드라이브에 보관한 종합 원본 엑셀을 다시 읽어 학번별 CPR 값만 채움(다른 값은 건드리지 않음). 차수마다 한 번 */
+const cprBF=new Set();
+async function backfillCpr(k){const st=ST[k];if(!G.on||cprBF.has(k)||!st||!st.master.length||st.master.some(r=>'cprRaw' in r))return;cprBF.add(k);
+  try{let parent='root';for(const n of[...stagePartsOf(k),'심사 대상 종합 데이터']){const q=encodeURIComponent(`name='${qs(n)}' and mimeType='application/vnd.google-apps.folder' and trashed=false`+(parent==='root'?'':` and '${parent}' in parents`));
+      const id=(await gjson(`${API}/files?q=${q}&fields=files(id)&spaces=drive`)).files[0]?.id;if(!id)return;parent=id}
+    const q=encodeURIComponent(`'${parent}' in parents and trashed=false and mimeType!='application/vnd.google-apps.folder'`);
+    const fs=(await gjson(`${API}/files?q=${q}&orderBy=createdTime&pageSize=20&fields=files(id,name)&spaces=drive`)).files||[];
+    const raw={};
+    for(const f of fs){if(!/\.xls[xm]?$/i.test(f.name))continue;
+      try{const buf=await (await gfetch(`${API}/files/${f.id}?alt=media`)).arrayBuffer();const wb=XLSX.read(buf,{type:'array'});
+        const res=parse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}),'master');
+        (res.rows||[]).forEach(r=>{if(r.cprRaw!=null)raw[r.id]=r.cprRaw})}catch(e){}}
+    if(!Object.keys(raw).length)return;
+    st.master.forEach(r=>{r.cprRaw=raw[r.id]??''});
+    if(cur===st){cur.cache=new Map();render();renderList()}
+    G.dirty.add('data@'+k);later('d'+k,()=>flush('data',k),300)}
+  catch(e){}}
 /* ---------- 엑셀 읽기 ---------- */
 function headerMap(rows,type){
   let h=rows.findIndex(r=>r.some(c=>/학번/.test(norm(c))));

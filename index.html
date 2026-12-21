@@ -14,7 +14,7 @@
    COLOUR and TYPE: 흰 바탕, 먹색 글자, 맑은 초록 강조(벽돌색은 미충족·오류 표시에만). 시스템 한글 글꼴.
    LAYOUT: 상단 차수 선택 줄 → 업로드 → 조건별 표 / 학생별 리포트. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#161616);--panel:light-dark(#ffffff,#1f1f1f);--soft:light-dark(#f6f6f6,#2a2a2a);
+--bg:light-dark(#ffffff,#161616);--panel:light-dark(#ffffff,#1f1f1f);--soft:light-dark(#f6f6f6,#2a2a2a);--pt:light-dark(#e9e9e9,#3a3a3a);
 --ink:light-dark(#1a1a1a,#eeeeee);--ink2:light-dark(#555555,#b0b0b0);--ink3:light-dark(#888888,#808080);
 --line:light-dark(#e3e3e3,#333333);--line2:light-dark(#c8c8c8,#4a4a4a);
 --brick:light-dark(#c8371e,#f06a4f);--brick-bg:light-dark(#f7e3de,#3b1d16);
@@ -49,7 +49,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .yr{width:92px;text-align:right}
 .radio{display:flex;gap:14px;font-size:14px;height:36px;padding:0 12px;border:1px solid var(--line2);background:var(--panel);align-items:center}.radio label{display:flex;gap:5px;align-items:center;cursor:pointer}.radio input{margin:0}
 .seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
-.seg button{border:0;height:34px}.seg button.on{background:var(--ink);color:var(--panel)}
+.seg button{border:0;height:34px}.seg button.on{background:var(--pt);color:var(--ink);font-weight:700}
 .sub{max-width:none;margin:0;padding:0 16px 10px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;color:var(--ink2)}
 .sub b{color:var(--ink);font-weight:700}
 #yrErr{color:var(--brick);font-size:13px}
@@ -71,10 +71,10 @@ table.lst th,table.stu th{white-space:nowrap}
 #how{display:flex;width:100%;margin:0 0 10px;border:1px solid var(--line);border-radius:0;overflow:hidden;box-sizing:border-box}
 #how button{flex:1 1 0;min-width:0;border:0;border-left:1px solid var(--line);border-radius:0;height:38px;padding:0 9px;font-size:14px;color:var(--ink2);white-space:nowrap}
 #how button:first-child{border-left:0}
-#how button.on{background:var(--hl-bg);color:var(--hl);font-weight:700}
+#how button.on{background:var(--pt);color:var(--ink);font-weight:700}
 #how #tpl{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .pill{height:32px;padding:0 12px;border-radius:16px;font-size:13.5px;color:var(--ink2)}
-.pill.on{background:var(--hl-bg);color:var(--hl);border-color:var(--hl);font-weight:700}
+.pill.on{background:var(--pt);color:var(--ink);border-color:var(--line2);font-weight:700}
 .drop{border:1.5px dashed var(--line2);border-radius:8px;padding:22px 14px;text-align:center;color:var(--ink2);font-size:14px;cursor:pointer;background:var(--soft)}
 .drop.over{border-color:var(--hl);background:var(--hl-bg)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -84,8 +84,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:700;color:var(--ink2);font-size:13px;border-bottom:1.5px solid var(--ink)}
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hdel{height:26px;padding:0 10px;font-size:12px;border:1px solid var(--line2);background:transparent;color:var(--ink2);cursor:pointer}
-.hdel:hover{border-color:var(--brick);color:var(--brick)}.hdel.arm{border-color:var(--brick);background:var(--brick);color:#fff}
+.hdel{width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0!important;background:none!important;color:var(--ink3);cursor:pointer}
+.hdel:hover{color:var(--brick)}
+.htb th,.htb td,.htb td.n,.htb th.n{text-align:center!important}
 .scroll{overflow-x:auto}
 .tag{display:inline-block;font-size:12.5px;padding:2px 8px;border-radius:4px;white-space:nowrap}
 .t-ok{background:var(--ok-bg);color:var(--ok)}.t-no{background:var(--brick-bg);color:var(--brick)}.t-q{background:var(--soft);color:var(--ink2);border:1px solid var(--line2)}
@@ -171,7 +172,7 @@ tr.sgover td{background:#DFE7FF!important;outline:2px dashed var(--ink2);outline
 .xb{height:32px!important;width:40px}
 #list th,#list td,.stu th,.stu td{text-align:center;vertical-align:middle}
 .flt{height:auto;padding:0 3px;margin-left:4px;border:0;background:none;font-size:10px;color:var(--ink3,#999);vertical-align:1px}
-.flt.on{color:var(--hl);font-weight:700}
+.flt.on{color:var(--ink);font-weight:700}
 .fm{position:absolute;z-index:12;min-width:170px;max-height:300px;overflow:auto;background:var(--panel);border:1px solid var(--ink);box-shadow:0 6px 18px rgba(0,0,0,.15);padding:6px 0;font-size:14px}
 .fm label{display:flex;align-items:center;gap:8px;padding:5px 12px;cursor:pointer;white-space:nowrap}.fm label:hover{background:var(--soft)}
 .fm hr{border:0;border-top:1px solid var(--line);margin:4px 0}
@@ -195,7 +196,8 @@ tr.sgover td{background:#DFE7FF!important;outline:2px dashed var(--ink2);outline
 .modal[hidden]{display:none}
 .tg.seg{gap:0;border:1px solid var(--ink);border-radius:8px!important;padding:2px;background:var(--panel)}
 .tg.seg>#m1,.tg.seg>#m2{height:30px;padding:0 18px;border-radius:6px!important;font-size:14px;color:var(--ink2);font-weight:500}
-.tg.seg>#m1.on,.tg.seg>#m2.on{background:var(--ink);color:var(--panel);font-weight:700}
+.tg.seg>#m1.on,.tg.seg>#m2.on{background:var(--pt);color:var(--ink);font-weight:700}
+.tg.seg{border-color:var(--line2)}
 .tg.seg>#mSw{display:none}
 /* 성인지교육 판독 결과: 아래에서 올라오는 시트 */
 #sgpm .mbox{max-width:900px}
@@ -249,7 +251,7 @@ button.gear{width:38px;height:38px;padding:0;display:inline-flex;align-items:cen
 .apage.editing .aph{box-shadow:inset 0 -3px 0 var(--warn)}
 .adr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .adw{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start;margin-top:12px}.adl{display:flex;flex-direction:column;border-right:1px solid var(--line);padding-right:10px;position:sticky;top:70px}
-.adl button{border:0;border-left:3px solid transparent;text-align:left;height:34px;background:none;font-size:14px}.adl button.on{border-left-color:var(--hl);background:var(--soft);font-weight:700}.adl button.edu{border-bottom:1px solid var(--line);margin-bottom:6px}
+.adl button{border:0;border-left:3px solid transparent;text-align:left;height:34px;background:none;font-size:14px}.adl button.on{border-left-color:var(--ink2);background:var(--soft);font-weight:700}.adl button.edu{border-bottom:1px solid var(--line);margin-bottom:6px}
 .xt{width:100%;border-collapse:collapse}.xt th,.xt td{border:1px solid var(--line2);padding:7px 10px;font-size:14px;vertical-align:middle;line-height:1.5}.xt th{background:var(--soft);font-size:13px;white-space:nowrap}
 .xt td.c{text-align:center}.xt td.l{text-align:left;vertical-align:top}.xt td.bun{background:var(--hl-bg)}.xt td.chg{box-shadow:inset 4px 0 0 var(--warn)}
 .xt input:not([type=checkbox]){height:30px;width:100%;font-size:13px;padding:0 6px}.xt input.c{text-align:center}.xt td.cf label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin:3px 0;white-space:nowrap}.xt td.cf input{width:70px}
@@ -303,7 +305,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
           <div class="msg" id="upMsg" role="status"></div>
         </div>
         <div>
-          <div class="scroll"><table><thead><tr><th>시각</th><th>종류</th><th>파일</th><th class="n">인식</th><th class="n">확인 필요</th><th class="n">삭제</th></tr></thead><tbody id="hist"></tbody></table></div>
+          <div class="scroll"><table class="htb"><thead><tr><th>시각</th><th>종류</th><th>파일</th><th>인식</th><th>확인 필요</th><th>삭제</th></tr></thead><tbody id="hist"></tbody></table></div>
         </div>
       </div>
     </div>
@@ -344,7 +346,7 @@ button.x{border:0;background:none;height:24px;width:24px;padding:0;color:var(--i
     </div>
   </section>
 </main>
-<button class="fab" id="sgrFab" hidden></button><button class="fab" id="hmFab" hidden aria-label="히스토리 메모" title="히스토리 메모"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h10l4 4v14H6z"/><path d="M16 3v4h4"/><path d="M9 11h7M9 15h7M9 19h4"/><path d="M3 6v15"/></svg></button>
+<button class="fab" id="sgrFab" hidden></button><button class="fab" id="hmFab" hidden aria-label="히스토리 메모" title="히스토리 메모"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V11"/><path d="M18.4 3.6a1.9 1.9 0 0 1 2.7 2.7L13 14.4l-3.4.7.7-3.4z"/></svg></button>
 <div class="fm" id="fm" hidden></div>
 <div class="fl" id="sgr" hidden role="dialog" aria-labelledby="sgrT">
   <div class="flh" id="sgrH"><b id="sgrT">성인지교육 판독기</b><button id="sgrX" aria-label="최소화" title="최소화">—</button></div>
@@ -1279,7 +1281,7 @@ function render(){
   $('#types').innerHTML=TYPES.map(([k,l,s])=>`<button class="pill ${k===typ?'on':''}" data-t="${k}" title="${l}">${s}</button>`).join('');
   if(!condList().some(c=>c[0]===cond))cond='all';
   $('#conds').innerHTML=condList().map(([k,l])=>`<button class="pill ${k===cond?'on':''}" data-c="${k}">${l}</button>`).join('');
-  $('#hist').innerHTML=cur.hist.length?cur.hist.map(h=>`<tr><td>${esc(h.at)}</td><td>${esc(h.type)}</td><td>${esc(h.file)}</td><td class="n">${h.n.toLocaleString()}</td><td class="n">${h.q}</td><td class="n"><button class="hdel" data-del="${esc(h.uid||'')}" data-i="${cur.hist.indexOf(h)}" aria-label="${esc(h.file)} 기록 삭제">삭제</button></td></tr>`).join(''):'<tr><td colspan="6" class="hint">아직 올린 파일이 없어요.</td></tr>';
+  $('#hist').innerHTML=cur.hist.length?cur.hist.map(h=>`<tr><td>${esc(h.at)}</td><td>${esc(h.type)}</td><td>${esc(h.file)}</td><td class="n">${h.n.toLocaleString()}</td><td class="n">${h.q}</td><td class="n"><button class="hdel" data-del="${esc(h.uid||'')}" data-i="${cur.hist.indexOf(h)}" aria-label="${esc(h.file)} 기록 삭제" title="기록 삭제"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></td></tr>`).join(''):'<tr><td colspan="6" class="hint">아직 올린 파일이 없어요.</td></tr>';
   const ds=[...new Set(cur.master.map(s=>s.dept))].sort();
   $('#sids').innerHTML=tgt().map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.dept)}</option>`).join('');
   renderList();
@@ -1683,7 +1685,7 @@ $('#yr').addEventListener('change',switchKey);$('#yr').addEventListener('input',
 $('#sem').addEventListener('change',switchKey);
 $('#m1').onclick=()=>setMode(1);$('#m2').onclick=()=>setMode(2);$('#mSw').onclick=()=>setMode(mode===1?2:1);
 $('#hist').addEventListener('click',e=>{const b=e.target.closest('.hdel');if(!b)return;
-  if(!b.classList.contains('arm')){document.querySelectorAll('#hist .hdel.arm').forEach(x=>{x.classList.remove('arm');x.textContent='삭제'});b.classList.add('arm');b.textContent='정말 삭제';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.textContent='삭제'},3000);return}
+  if(!confirm('정말 삭제하시겠습니까?'))return;
   let uid=b.dataset.del;if(!uid){migrateUps(cur);uid=(cur.hist[+b.dataset.i]||{}).uid}if(uid)delUpload(uid)});
 let HOW='replace';$('#how').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;HOW=b.dataset.h;$('#how').querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
 $('#types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){typ=b.dataset.t;persistUI();render()}};
